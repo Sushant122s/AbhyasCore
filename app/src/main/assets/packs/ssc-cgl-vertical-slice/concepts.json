@@ -1,0 +1,1668 @@
+{
+  "subjects": [
+    {
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "nameEn": "Quantitative Aptitude",
+      "nameHi": "संख्यात्मक अभिरुचि",
+      "nameHinglish": "Maths / Quant",
+      "displayOrder": 0
+    },
+    {
+      "subjectId": "sub_polity",
+      "examId": "ssc_cgl_t1",
+      "nameEn": "General Awareness — Indian Polity",
+      "nameHi": "भारतीय राजव्यवस्था",
+      "nameHinglish": "Indian Polity",
+      "displayOrder": 1
+    }
+  ],
+  "chapters": [
+    {
+      "chapterId": "ch_pct",
+      "subjectId": "sub_quant",
+      "nameEn": "Percentage",
+      "nameHi": "प्रतिशत",
+      "nameHinglish": "Pratishat",
+      "displayOrder": 0,
+      "syllabusRef": "SSC-Q-PCT"
+    },
+    {
+      "chapterId": "ch_ratio",
+      "subjectId": "sub_quant",
+      "nameEn": "Ratio & Proportion",
+      "nameHi": "अनुपात और समानुपात",
+      "nameHinglish": "Ratio & Proportion",
+      "displayOrder": 1,
+      "syllabusRef": "SSC-Q-RAT"
+    },
+    {
+      "chapterId": "ch_pl",
+      "subjectId": "sub_quant",
+      "nameEn": "Profit, Loss & Discount",
+      "nameHi": "लाभ, हानि और छूट",
+      "nameHinglish": "Profit Loss Discount",
+      "displayOrder": 2,
+      "syllabusRef": "SSC-Q-PL"
+    },
+    {
+      "chapterId": "ch_num",
+      "subjectId": "sub_quant",
+      "nameEn": "Number System Essentials",
+      "nameHi": "संख्या पद्धति",
+      "nameHinglish": "Number System",
+      "displayOrder": 3,
+      "syllabusRef": "SSC-Q-NUM"
+    },
+    {
+      "chapterId": "ch_const",
+      "subjectId": "sub_polity",
+      "nameEn": "Constitutional Framework",
+      "nameHi": "संवैधानिक ढाँचा",
+      "nameHinglish": "Constitution Basics",
+      "displayOrder": 0,
+      "syllabusRef": "SSC-P-CONST"
+    },
+    {
+      "chapterId": "ch_fr",
+      "subjectId": "sub_polity",
+      "nameEn": "Fundamental Rights",
+      "nameHi": "मौलिक अधिकार",
+      "nameHinglish": "Maulik Adhikar",
+      "displayOrder": 1,
+      "syllabusRef": "SSC-P-FR"
+    }
+  ],
+  "topics": [
+    {
+      "topicId": "top_pct",
+      "chapterId": "ch_pct",
+      "nameEn": "Percent Basics & Change",
+      "nameHi": "प्रतिशत मूल बातें",
+      "nameHinglish": "Percent Core",
+      "displayOrder": 0
+    },
+    {
+      "topicId": "top_ratio",
+      "chapterId": "ch_ratio",
+      "nameEn": "Ratios, Proportions & Mixtures",
+      "nameHi": "अनुपात और मिश्रण",
+      "nameHinglish": "Ratio Core",
+      "displayOrder": 0
+    },
+    {
+      "topicId": "top_pl",
+      "chapterId": "ch_pl",
+      "nameEn": "CP, SP, MP & Discounts",
+      "nameHi": "क्रय-विक्रय एवं छूट",
+      "nameHinglish": "Profit Loss Core",
+      "displayOrder": 0
+    },
+    {
+      "topicId": "top_num",
+      "chapterId": "ch_num",
+      "nameEn": "Divisibility, Primes & HCF/LCM",
+      "nameHi": "विभाज्यता एवं अभाज्य",
+      "nameHinglish": "Numbers Core",
+      "displayOrder": 0
+    },
+    {
+      "topicId": "top_const",
+      "chapterId": "ch_const",
+      "nameEn": "Making, Preamble & Features",
+      "nameHi": "प्रस्तावना एवं विशेषताएँ",
+      "nameHinglish": "Preamble & Features",
+      "displayOrder": 0
+    },
+    {
+      "topicId": "top_fr",
+      "chapterId": "ch_fr",
+      "nameEn": "Articles 12–35 & Writs",
+      "nameHi": "अनुच्छेद 12–35 एवं रिट",
+      "nameHinglish": "Rights & Writs",
+      "displayOrder": 0
+    }
+  ],
+  "concepts": [
+    {
+      "conceptId": "c_pct_01",
+      "topicId": "top_pct",
+      "chapterId": "ch_pct",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Fraction-to-Percentage Equivalence",
+      "titleHi": "भिन्न से प्रतिशत रूपांतरण",
+      "titleHinglish": "Fraction to Percent",
+      "learningObjective": "Convert common fractions to percentages and back to speed up SSC arithmetic mentally.",
+      "difficultyLevel": 1,
+      "prerequisiteIds": [],
+      "basicExplanation": "A percentage expresses a quantity per 100. Dividing 100 by the denominator gives standard benchmarks such as 1/4 = 25% and 1/8 = 12.5%.",
+      "detailedExplanation": "Multiplying a fraction by 100 simply rescales a part-to-whole ratio onto a standardized 0–100 scale. Memorizing core unit fractions eliminates repetitive long division during sectional timers.",
+      "analogy": "Think of cutting a 100-rupee note into 8 equal parts: each share is 12.5 rupees, so 1/8 = 12.5%.",
+      "importantFacts": [
+        "1/2 = 50%, 1/3 = 33.33%, 1/4 = 25%, 1/5 = 20%",
+        "1/6 = 16.67%, 1/8 = 12.5%, 1/9 = 11.11%, 1/11 = 9.09%"
+      ],
+      "commonConfusion": "Confusing 1/6 (16.67%) with 1/8 (12.5%) or 1/9 (11.11%) with 1/11 (9.09%).",
+      "examinerTraps": "Questions often write 37.5% (3/8) or 62.5% (5/8) expecting instant fraction substitution.",
+      "exceptions": "Do not round repeating decimals like 1/3 too early inside multiplication chains.",
+      "quickRecap": "1/8=12.5%, 3/8=37.5%, 5/8=62.5%, 7/8=87.5%.",
+      "formulaSummary": "Percent = (Part / Whole) × 100",
+      "diagramSpec": {
+        "title": "Fraction-to-Percentage Equivalence — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  Percent = (Part / Whole) × 100",
+          "[2. Watch Trap] Questions often write 37.5% (3/8) or 62.5% (5/8) expecting instant fraction substitution.",
+          "[3. Quick Check] 1/8=12.5%, 3/8=37.5%, 5/8=62.5%, 7/8=87.5%."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Fraction-to-Percentage Equivalence — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "A percentage expresses a quantity per 100. Dividing 100 by the denominator gives standard benchmarks such as 1"
+          ],
+          [
+            "Common Error",
+            "Confusing 1/6 (16.67%) with 1/8 (12.5%) or 1/9 (11.11%) with 1/11 (9.09%)."
+          ],
+          [
+            "Exception / Scope",
+            "Do not round repeating decimals like 1/3 too early inside multiplication chains."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_pct_02",
+      "topicId": "top_pct",
+      "chapterId": "ch_pct",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Percentage Increase & Decrease",
+      "titleHi": "प्रतिशत वृद्धि एवं कमी",
+      "titleHinglish": "Percent Change",
+      "learningObjective": "Compute exact percentage change relative to the original base value.",
+      "difficultyLevel": 2,
+      "prerequisiteIds": [
+        "c_pct_01"
+      ],
+      "basicExplanation": "Percentage change always divides the absolute difference by the ORIGINAL (base) value, never the new value unless explicitly asked.",
+      "detailedExplanation": "Use multiplier form: +20% means ×1.20; -15% means ×0.85. Reversing a +25% rise requires dividing by 1.25 (a -20% drop), not subtracting 25%.",
+      "analogy": "Climbing up 25% on a staircase raises your height, so coming down 25% of the taller height overshoots the ground.",
+      "importantFacts": [
+        "Multiplier for +r% is (1 + r/100)",
+        "Multiplier for -r% is (1 - r/100)",
+        "If A is r% more than B, B is r/(100+r)×100% less than A"
+      ],
+      "commonConfusion": "Subtracting r% instead of adjusting the denominator when reversing a percent change.",
+      "examinerTraps": "Trap phrasing: 'by how much percent less than the NEW value' swaps the denominator.",
+      "exceptions": "Base cannot be zero.",
+      "quickRecap": "Always verify WHICH number follows the word 'than' or 'of' — that is the denominator.",
+      "formulaSummary": "Change% = ((New - Old) / Old) × 100",
+      "diagramSpec": {
+        "title": "Percentage Increase & Decrease — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  Change% = ((New - Old) / Old) × 100",
+          "[2. Watch Trap] Trap phrasing: 'by how much percent less than the NEW value' swaps the denominator.",
+          "[3. Quick Check] Always verify WHICH number follows the word 'than' or 'of' — that is the denominator."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Percentage Increase & Decrease — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Percentage change always divides the absolute difference by the ORIGINAL (base) value, never the new value unl"
+          ],
+          [
+            "Common Error",
+            "Subtracting r% instead of adjusting the denominator when reversing a percent change."
+          ],
+          [
+            "Exception / Scope",
+            "Base cannot be zero."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_pct_03",
+      "topicId": "top_pct",
+      "chapterId": "ch_pct",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Successive Percentage Changes",
+      "titleHi": "क्रमिक प्रतिशत परिवर्तन",
+      "titleHinglish": "Successive Percent Change",
+      "learningObjective": "Find net percentage effect when two or more changes apply sequentially.",
+      "difficultyLevel": 3,
+      "prerequisiteIds": [
+        "c_pct_02"
+      ],
+      "basicExplanation": "When a value changes by a% and then b% sequentially, net change equals a + b + (a·b)/100%. Use negative signs for decreases.",
+      "detailedExplanation": "Always multiply sequential factors: Final = Initial × (1 + a/100) × (1 + b/100). For equal +x% and -x%, net change is always -x²/100% (always a net decrease).",
+      "analogy": "A store raises price 20% then cuts 20%: the discount applies to the BIGGER tag, leaving you with 96%.",
+      "importantFacts": [
+        "+x% then -x% always yields -(x²/100)% net change",
+        "Order of successive multiplications does not change final result"
+      ],
+      "commonConfusion": "Adding +20% and -20% to get 0%.",
+      "examinerTraps": "SSC loves pairing two unequal discounts or population growth followed by decline.",
+      "exceptions": "Three changes require multiplying all three factors or chaining the two-term formula twice.",
+      "quickRecap": "Use multipliers when 3+ changes or awkward fractions appear.",
+      "formulaSummary": "Net% = a + b + (a×b)/100",
+      "diagramSpec": {
+        "title": "Successive Percentage Changes — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  Net% = a + b + (a×b)/100",
+          "[2. Watch Trap] SSC loves pairing two unequal discounts or population growth followed by decline.",
+          "[3. Quick Check] Use multipliers when 3+ changes or awkward fractions appear."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Successive Percentage Changes — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "When a value changes by a% and then b% sequentially, net change equals a + b + (a·b)/100%. Use negative signs "
+          ],
+          [
+            "Common Error",
+            "Adding +20% and -20% to get 0%."
+          ],
+          [
+            "Exception / Scope",
+            "Three changes require multiplying all three factors or chaining the two-term formula twice."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_pct_04",
+      "topicId": "top_pct",
+      "chapterId": "ch_pct",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Consumption & Expenditure Invariance",
+      "titleHi": "खपत और व्यय संतुलन",
+      "titleHinglish": "Price vs Consumption",
+      "learningObjective": "Balance price and consumption changes to keep total expenditure constant.",
+      "difficultyLevel": 3,
+      "prerequisiteIds": [
+        "c_pct_02"
+      ],
+      "basicExplanation": "Expenditure = Price × Consumption. If expenditure stays constant, Price and Consumption vary inversely.",
+      "detailedExplanation": "If price increases by p% (factor 1 + p/100), consumption must drop by p/(100+p)×100% to hold spending flat.",
+      "analogy": "With a fixed monthly budget of Rs 1,000, doubling petrol price halves the litres you can buy.",
+      "importantFacts": [
+        "E = P × Q",
+        "If P becomes 5/4 of original, Q must become 4/5 (20% reduction)"
+      ],
+      "commonConfusion": "Assuming a 25% price rise needs a 25% consumption cut.",
+      "examinerTraps": "Some questions allow spending to rise slightly (e.g., +10%) — then multiply both ratios directly.",
+      "exceptions": "Formula shortcut works only when expenditure change is 0%.",
+      "quickRecap": "Flip the price ratio to get the consumption ratio when budget is fixed.",
+      "formulaSummary": "ΔQ% = -p/(100+p) × 100",
+      "diagramSpec": {
+        "title": "Consumption & Expenditure Invariance — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  ΔQ% = -p/(100+p) × 100",
+          "[2. Watch Trap] Some questions allow spending to rise slightly (e.g., +10%) — then multiply both ratios directly.",
+          "[3. Quick Check] Flip the price ratio to get the consumption ratio when budget is fixed."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Consumption & Expenditure Invariance — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Expenditure = Price × Consumption. If expenditure stays constant, Price and Consumption vary inversely."
+          ],
+          [
+            "Common Error",
+            "Assuming a 25% price rise needs a 25% consumption cut."
+          ],
+          [
+            "Exception / Scope",
+            "Formula shortcut works only when expenditure change is 0%."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_ratio_01",
+      "topicId": "top_ratio",
+      "chapterId": "ch_ratio",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Ratio Simplification & Scaling",
+      "titleHi": "अनुपात सरलीकरण",
+      "titleHinglish": "Ratio Basics",
+      "learningObjective": "Simplify ratios to lowest integer terms and scale parts to real quantities.",
+      "difficultyLevel": 1,
+      "prerequisiteIds": [],
+      "basicExplanation": "A ratio compares two quantities of the SAME unit. Multiply or divide both terms by any non-zero constant without changing the ratio.",
+      "detailedExplanation": "If A:B = 2:3 and total is T, then A = (2/5)T and B = (3/5)T. Unit-part method (finding 1 part first) prevents algebra slips.",
+      "analogy": "Mixing 2 cups of water and 3 cups of milk gives the same taste whether you make 1 pot or 10 pots.",
+      "importantFacts": [
+        "Always convert to identical units (e.g., cm and m → both cm) before taking a ratio",
+        "Ratio has no unit"
+      ],
+      "commonConfusion": "Taking the ratio of 50 cm : 2 m as 25:1 instead of 1:4.",
+      "examinerTraps": "Forgetting to sum ratio parts before dividing the total.",
+      "exceptions": "Cannot take ratios with negative scaling in pure distribution problems.",
+      "quickRecap": "Match units → simplify via HCF → compute 1 unit value.",
+      "formulaSummary": "Part A = (a / (a+b)) × Total",
+      "diagramSpec": {
+        "title": "Ratio Simplification & Scaling — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  Part A = (a / (a+b)) × Total",
+          "[2. Watch Trap] Forgetting to sum ratio parts before dividing the total.",
+          "[3. Quick Check] Match units → simplify via HCF → compute 1 unit value."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Ratio Simplification & Scaling — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "A ratio compares two quantities of the SAME unit. Multiply or divide both terms by any non-zero constant witho"
+          ],
+          [
+            "Common Error",
+            "Taking the ratio of 50 cm : 2 m as 25:1 instead of 1:4."
+          ],
+          [
+            "Exception / Scope",
+            "Cannot take ratios with negative scaling in pure distribution problems."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_ratio_02",
+      "topicId": "top_ratio",
+      "chapterId": "ch_ratio",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Combining Ratios (A:B and B:C)",
+      "titleHi": "अनुपात संयोजन",
+      "titleHinglish": "Combined Ratio",
+      "learningObjective": "Merge linked ratios into a single unified ratio A:B:C.",
+      "difficultyLevel": 2,
+      "prerequisiteIds": [
+        "c_ratio_01"
+      ],
+      "basicExplanation": "To merge A:B and B:C, equalize the common bridge term B using the LCM of its two values.",
+      "detailedExplanation": "Scaling row 1 and row 2 to match B's LCM yields A:B:C instantly. Chain the same process for A:B:C:D.",
+      "analogy": "If Anya is taller than Bina in one photo and Bina matches Chitra in another, resize photos until Bina is the same height.",
+      "importantFacts": [
+        "Bridge term must appear in both ratios",
+        "Reduce final A:B:C by overall HCF if common factor exists"
+      ],
+      "commonConfusion": "Multiplying directly without adjusting both terms in each row.",
+      "examinerTraps": "Questions sometimes state C:B instead of B:C — always align the common letter first.",
+      "exceptions": "Does not apply if no variable connects the pairs.",
+      "quickRecap": "Align shared term → scale by LCM → reduce final ratio.",
+      "formulaSummary": "a:b and b:c → a·b2 : b1·b2 : b1·c",
+      "diagramSpec": {
+        "title": "Combining Ratios (A:B and B:C) — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  a:b and b:c → a·b2 : b1·b2 : b1·c",
+          "[2. Watch Trap] Questions sometimes state C:B instead of B:C — always align the common letter first.",
+          "[3. Quick Check] Align shared term → scale by LCM → reduce final ratio."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Combining Ratios (A:B and B:C) — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "To merge A:B and B:C, equalize the common bridge term B using the LCM of its two values."
+          ],
+          [
+            "Common Error",
+            "Multiplying directly without adjusting both terms in each row."
+          ],
+          [
+            "Exception / Scope",
+            "Does not apply if no variable connects the pairs."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_ratio_03",
+      "topicId": "top_ratio",
+      "chapterId": "ch_ratio",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Proportion: Mean, Third & Fourth",
+      "titleHi": "समानुपात: मध्यानुपाती, तृतीयानुपाती, चतुर्थानुपाती",
+      "titleHinglish": "Proportion Types",
+      "learningObjective": "Compute mean, third, and fourth proportionals accurately.",
+      "difficultyLevel": 3,
+      "prerequisiteIds": [
+        "c_ratio_01"
+      ],
+      "basicExplanation": "Four numbers a, b, c, d are in proportion when a·d = b·c (product of extremes = product of means).",
+      "detailedExplanation": "Mean proportional of a, b is √(ab). Third proportional of a, b is b²/a. Fourth proportional of a, b, c is (b·c)/a.",
+      "analogy": "A balance beam stays level when outer weights times arms match inner weights times arms.",
+      "importantFacts": [
+        "Mean prop(a,b) = √(ab)",
+        "Third prop(a,b) = b²/a",
+        "Fourth prop(a,b,c) = bc/a"
+      ],
+      "commonConfusion": "Mixing up third proportional (b²/a) with fourth proportional (bc/a).",
+      "examinerTraps": "Input order matters: third proportional of (a, b) differs from (b, a).",
+      "exceptions": "Mean proportional in real numbers requires a·b ≥ 0.",
+      "quickRecap": "Extremes product = Means product handles all three forms.",
+      "formulaSummary": "a:b :: c:d ⇔ a×d = b×c",
+      "diagramSpec": {
+        "title": "Proportion: Mean, Third & Fourth — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  a:b :: c:d ⇔ a×d = b×c",
+          "[2. Watch Trap] Input order matters: third proportional of (a, b) differs from (b, a).",
+          "[3. Quick Check] Extremes product = Means product handles all three forms."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Proportion: Mean, Third & Fourth — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Four numbers a, b, c, d are in proportion when a·d = b·c (product of extremes = product of means)."
+          ],
+          [
+            "Common Error",
+            "Mixing up third proportional (b²/a) with fourth proportional (bc/a)."
+          ],
+          [
+            "Exception / Scope",
+            "Mean proportional in real numbers requires a·b ≥ 0."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_ratio_04",
+      "topicId": "top_ratio",
+      "chapterId": "ch_ratio",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Mixtures & Alligation Rule",
+      "titleHi": "मिश्रण और एलिगेशन नियम",
+      "titleHinglish": "Alligation Basics",
+      "learningObjective": "Determine the mixing ratio of two components to reach a target mean value.",
+      "difficultyLevel": 4,
+      "prerequisiteIds": [
+        "c_ratio_02"
+      ],
+      "basicExplanation": "Alligation finds the ratio of cheaper to dearer quantities when mixed to obtain a known average price or concentration.",
+      "detailedExplanation": "Quantity(Cheaper) / Quantity(Dearer) = (Dearer - Mean) / (Mean - Cheaper). Mean must strictly lie between Cheaper and Dearer.",
+      "analogy": "Blending hot and cold water lands at a temperature between the two, weighted toward whichever bucket was larger.",
+      "importantFacts": [
+        "Alligation produces a RATIO of weights/volumes, not absolute amounts",
+        "Check that all three values share identical units (e.g., all % or all CP/kg)"
+      ],
+      "commonConfusion": "Using SP as Mean while ingredients are given in CP.",
+      "examinerTraps": "Mixing 0% water with milk sets Cheaper = 0 in concentration problems.",
+      "exceptions": "Mean cannot lie outside [Cheaper, Dearer].",
+      "quickRecap": "Convert everything to the same metric (CP or % concentration) before applying cross-difference.",
+      "formulaSummary": "(Q_c / Q_d) = (D - M) / (M - C)",
+      "diagramSpec": {
+        "title": "Mixtures & Alligation Rule — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  (Q_c / Q_d) = (D - M) / (M - C)",
+          "[2. Watch Trap] Mixing 0% water with milk sets Cheaper = 0 in concentration problems.",
+          "[3. Quick Check] Convert everything to the same metric (CP or % concentration) before applying cross-difference."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Mixtures & Alligation Rule — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Alligation finds the ratio of cheaper to dearer quantities when mixed to obtain a known average price or conce"
+          ],
+          [
+            "Common Error",
+            "Using SP as Mean while ingredients are given in CP."
+          ],
+          [
+            "Exception / Scope",
+            "Mean cannot lie outside [Cheaper, Dearer]."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_pl_01",
+      "topicId": "top_pl",
+      "chapterId": "ch_pl",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Cost Price, Selling Price & Profit/Loss%",
+      "titleHi": "क्रय मूल्य, विक्रय मूल्य, लाभ-हानि",
+      "titleHinglish": "Profit & Loss Basics",
+      "learningObjective": "Compute profit/loss percentage always on Cost Price unless specified otherwise.",
+      "difficultyLevel": 1,
+      "prerequisiteIds": [
+        "c_pct_02"
+      ],
+      "basicExplanation": "Profit = SP - CP (when SP > CP). Loss = CP - SP (when CP > SP). Standard Profit% and Loss% use CP as the denominator.",
+      "detailedExplanation": "Express SP = CP × (1 + Profit%/100) or CP × (1 - Loss%/100). If a question specifies 'profit on SP', switch the denominator explicitly.",
+      "analogy": "You buy a book for Rs 200 and sell for Rs 250: your gain is Rs 50 measured against the Rs 200 you spent (25%).",
+      "importantFacts": [
+        "Profit% = (Profit / CP) × 100",
+        "Loss% = (Loss / CP) × 100",
+        "Break-even occurs at SP = CP"
+      ],
+      "commonConfusion": "Dividing profit by SP instead of CP.",
+      "examinerTraps": "Watch for wording: 'calculated on selling price' flips standard convention.",
+      "exceptions": "Additional repair/transport overhead adds to effective CP.",
+      "quickRecap": "Effective CP = purchase price + overheads; always base standard % on CP.",
+      "formulaSummary": "SP = CP × (1 ± r/100)",
+      "diagramSpec": {
+        "title": "Cost Price, Selling Price & Profit/Loss% — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  SP = CP × (1 ± r/100)",
+          "[2. Watch Trap] Watch for wording: 'calculated on selling price' flips standard convention.",
+          "[3. Quick Check] Effective CP = purchase price + overheads; always base standard % on CP."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Cost Price, Selling Price & Profit/Loss% — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Profit = SP - CP (when SP > CP). Loss = CP - SP (when CP > SP). Standard Profit% and Loss% use CP as the denom"
+          ],
+          [
+            "Common Error",
+            "Dividing profit by SP instead of CP."
+          ],
+          [
+            "Exception / Scope",
+            "Additional repair/transport overhead adds to effective CP."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_pl_02",
+      "topicId": "top_pl",
+      "chapterId": "ch_pl",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Marked Price & Successive Discounts",
+      "titleHi": "अंकित मूल्य एवं क्रमिक छूट",
+      "titleHinglish": "Discount & MP",
+      "learningObjective": "Relate Marked Price, Discounts, and Selling Price accurately.",
+      "difficultyLevel": 2,
+      "prerequisiteIds": [
+        "c_pl_01",
+        "c_pct_03"
+      ],
+      "basicExplanation": "Discounts are ALWAYS computed on Marked Price (MP), never on Cost Price. SP = MP × (1 - d/100).",
+      "detailedExplanation": "Two successive discounts d1% and d2% combine to single equivalent discount d1 + d2 - (d1·d2)/100%.",
+      "analogy": "A 50% + 50% sale is NOT free — you pay 50% of 50% = 25% (75% equivalent discount).",
+      "importantFacts": [
+        "MP × (1 - d/100) = CP × (1 + p/100)",
+        "Equivalent discount of d1, d2 is always LESS than d1 + d2"
+      ],
+      "commonConfusion": "Adding successive discounts straight together (20% + 10% ≠ 30%).",
+      "examinerTraps": "Shopkeeper markup % applies to CP; discount % applies to MP.",
+      "exceptions": "Zero discount gives SP = MP.",
+      "quickRecap": "Link CP → MP via markup, then MP → SP via discount.",
+      "formulaSummary": "d_eq = d1 + d2 - (d1·d2)/100",
+      "diagramSpec": {
+        "title": "Marked Price & Successive Discounts — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  d_eq = d1 + d2 - (d1·d2)/100",
+          "[2. Watch Trap] Shopkeeper markup % applies to CP; discount % applies to MP.",
+          "[3. Quick Check] Link CP → MP via markup, then MP → SP via discount."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Marked Price & Successive Discounts — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Discounts are ALWAYS computed on Marked Price (MP), never on Cost Price. SP = MP × (1 - d/100)."
+          ],
+          [
+            "Common Error",
+            "Adding successive discounts straight together (20% + 10% ≠ 30%)."
+          ],
+          [
+            "Exception / Scope",
+            "Zero discount gives SP = MP."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_pl_03",
+      "topicId": "top_pl",
+      "chapterId": "ch_pl",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Equal Selling Price Profit/Loss Trap",
+      "titleHi": "समान विक्रय मूल्य पर लाभ-हानि",
+      "titleHinglish": "Equal SP Trap",
+      "learningObjective": "Avoid the classic error when two items are sold at identical SP with +x% and -x%.",
+      "difficultyLevel": 4,
+      "prerequisiteIds": [
+        "c_pl_01"
+      ],
+      "basicExplanation": "When two items share the SAME SP, one at +x% profit and one at -x% loss, overall result is ALWAYS a net loss of x²/100%.",
+      "detailedExplanation": "Because the losing item had a HIGHER CP than the gaining item, equal percentages produce a larger rupee loss than rupee gain.",
+      "analogy": "Selling two phones for Rs 12,000 each (+20% and -20%) implies CPs Rs 10,000 and Rs 15,000 → total CP Rs 25,000 vs total SP Rs 24,000 → Rs 1,000 loss (4%).",
+      "importantFacts": [
+        "Same SP with +x% & -x% → Loss = x²/100%",
+        "Same CP with +x% & -x% → 0% (no profit, no loss)"
+      ],
+      "commonConfusion": "Confusing the 'same CP' rule (0% net) with the 'same SP' rule (net loss).",
+      "examinerTraps": "SSC asks for rupee loss, not only % — compute total CP via SP/(1±x/100).",
+      "exceptions": "Only symmetric +x% and -x% uses x²/100% directly.",
+      "quickRecap": "Same CP → break even. Same SP → ALWAYS net loss x²/100%.",
+      "formulaSummary": "Net Loss% (same SP) = x² / 100",
+      "diagramSpec": {
+        "title": "Equal Selling Price Profit/Loss Trap — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  Net Loss% (same SP) = x² / 100",
+          "[2. Watch Trap] SSC asks for rupee loss, not only % — compute total CP via SP/(1±x/100).",
+          "[3. Quick Check] Same CP → break even. Same SP → ALWAYS net loss x²/100%."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Equal Selling Price Profit/Loss Trap — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "When two items share the SAME SP, one at +x% profit and one at -x% loss, overall result is ALWAYS a net loss o"
+          ],
+          [
+            "Common Error",
+            "Confusing the 'same CP' rule (0% net) with the 'same SP' rule (net loss)."
+          ],
+          [
+            "Exception / Scope",
+            "Only symmetric +x% and -x% uses x²/100% directly."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_pl_04",
+      "topicId": "top_pl",
+      "chapterId": "ch_pl",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Dishonest Dealer (Weight Ratio)",
+      "titleHi": "बेईमान दुकानदार (तौल अनुपात)",
+      "titleHinglish": "False Weight",
+      "learningObjective": "Calculate true profit when a seller delivers less weight than claimed.",
+      "difficultyLevel": 4,
+      "prerequisiteIds": [
+        "c_pl_01"
+      ],
+      "basicExplanation": "When a seller uses false weight while claiming CP price, true profit compares claimed weight to actual weight delivered.",
+      "detailedExplanation": "Profit% = [(Claimed Weight - Actual Weight) / Actual Weight] × 100. Combine multiplicatively with any stated markup or discount.",
+      "analogy": "Handing over 800 g while charging for 1000 g earns 200 g free on an 800 g cost → 25% profit, not 20%.",
+      "importantFacts": [
+        "Denominator is ACTUAL weight delivered",
+        "Combined SP/CP = (1+markup) × (1-discount) × (Claimed/Actual)"
+      ],
+      "commonConfusion": "Dividing the cheated 200 g by 1000 g instead of 800 g.",
+      "examinerTraps": "If the seller also cheats while BUYING, multiply by (Received/Paid).",
+      "exceptions": "Always express claimed and actual weights in the same unit (grams).",
+      "quickRecap": "False weight multiplies effective profit by Claimed/Actual.",
+      "formulaSummary": "P% = ((Claimed - Actual) / Actual) × 100",
+      "diagramSpec": {
+        "title": "Dishonest Dealer (Weight Ratio) — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  P% = ((Claimed - Actual) / Actual) × 100",
+          "[2. Watch Trap] If the seller also cheats while BUYING, multiply by (Received/Paid).",
+          "[3. Quick Check] False weight multiplies effective profit by Claimed/Actual."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Dishonest Dealer (Weight Ratio) — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "When a seller uses false weight while claiming CP price, true profit compares claimed weight to actual weight "
+          ],
+          [
+            "Common Error",
+            "Dividing the cheated 200 g by 1000 g instead of 800 g."
+          ],
+          [
+            "Exception / Scope",
+            "Always express claimed and actual weights in the same unit (grams)."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_num_01",
+      "topicId": "top_num",
+      "chapterId": "ch_num",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Divisibility Rules (2,3,4,5,8,9,11)",
+      "titleHi": "विभाज्यता नियम",
+      "titleHinglish": "Divisibility Rules",
+      "learningObjective": "Check divisibility rapidly without full long division.",
+      "difficultyLevel": 1,
+      "prerequisiteIds": [],
+      "basicExplanation": "Divisibility rules exploit base-10 place values: 4 checks last 2 digits, 8 checks last 3 digits, 3 & 9 check digit sum, 11 checks alternating digit-sum difference.",
+      "detailedExplanation": "For composite divisors like 72 or 88, split into coprime factors (72 = 8×9, 88 = 8×11) and verify BOTH rules independently.",
+      "analogy": "Digit sum works for 9 because every power of 10 leaves remainder 1 when divided by 9.",
+      "importantFacts": [
+        "11 rule: |(odd-pos sum) - (even-pos sum)| is 0 or multiple of 11",
+        "72 = 8×9 (coprime); 12 = 3×4 (coprime)"
+      ],
+      "commonConfusion": "Splitting 12 into 2×6 (NOT coprime!) gives false positives like 18.",
+      "examinerTraps": "Missing zero as a valid multiple of 11 in alternating sum difference.",
+      "exceptions": "Coprime factor test applies ONLY when HCF(f1, f2) = 1.",
+      "quickRecap": "Composite divisor → split into coprime factors only.",
+      "formulaSummary": "N div by a·b (gcd=1) ⇔ div by a & b",
+      "diagramSpec": {
+        "title": "Divisibility Rules (2,3,4,5,8,9,11) — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  N div by a·b (gcd=1) ⇔ div by a & b",
+          "[2. Watch Trap] Missing zero as a valid multiple of 11 in alternating sum difference.",
+          "[3. Quick Check] Composite divisor → split into coprime factors only."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Divisibility Rules (2,3,4,5,8,9,11) — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Divisibility rules exploit base-10 place values: 4 checks last 2 digits, 8 checks last 3 digits, 3 & 9 check d"
+          ],
+          [
+            "Common Error",
+            "Splitting 12 into 2×6 (NOT coprime!) gives false positives like 18."
+          ],
+          [
+            "Exception / Scope",
+            "Coprime factor test applies ONLY when HCF(f1, f2) = 1."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_num_02",
+      "topicId": "top_num",
+      "chapterId": "ch_num",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Prime & Composite Numbers",
+      "titleHi": "अभाज्य और भाज्य संख्याएँ",
+      "titleHinglish": "Primes & Composites",
+      "learningObjective": "Identify prime, composite, and coprime numbers and avoid edge-case traps.",
+      "difficultyLevel": 1,
+      "prerequisiteIds": [],
+      "basicExplanation": "A prime number has EXACTLY two distinct positive factors (1 and itself). A composite number has more than two positive factors.",
+      "detailedExplanation": "2 is the ONLY even prime. 1 is NEITHER prime NOR composite. Coprime numbers share HCF = 1 even if neither number is prime (e.g., 8 and 9).",
+      "analogy": "A prime number is like an indivisible atom of multiplication; composite numbers are molecules built from primes.",
+      "importantFacts": [
+        "Primes below 50: 15 primes",
+        "Primes below 100: 25 primes",
+        "Smallest odd composite number is 9"
+      ],
+      "commonConfusion": "Counting 1 as prime or assuming coprimes must individually be prime.",
+      "examinerTraps": "Remember: 51 (3×17), 57 (3×19), 87 (3×29), 91 (7×13) are NOT prime!",
+      "exceptions": "To test if n is prime, check prime divisors only up to √n.",
+      "quickRecap": "2=only even prime, 1=neither, 91=7×13 composite.",
+      "formulaSummary": "Test primes p ≤ √n",
+      "diagramSpec": {
+        "title": "Prime & Composite Numbers — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  Test primes p ≤ √n",
+          "[2. Watch Trap] Remember: 51 (3×17), 57 (3×19), 87 (3×29), 91 (7×13) are NOT prime!",
+          "[3. Quick Check] 2=only even prime, 1=neither, 91=7×13 composite."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Prime & Composite Numbers — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "A prime number has EXACTLY two distinct positive factors (1 and itself). A composite number has more than two "
+          ],
+          [
+            "Common Error",
+            "Counting 1 as prime or assuming coprimes must individually be prime."
+          ],
+          [
+            "Exception / Scope",
+            "To test if n is prime, check prime divisors only up to √n."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_num_03",
+      "topicId": "top_num",
+      "chapterId": "ch_num",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "HCF, LCM & Product Identity",
+      "titleHi": "महत्तम और लघुत्तम समापवर्त्य",
+      "titleHinglish": "HCF & LCM",
+      "learningObjective": "Compute HCF/LCM and apply the two-number product rule safely.",
+      "difficultyLevel": 2,
+      "prerequisiteIds": [
+        "c_num_02"
+      ],
+      "basicExplanation": "HCF is the greatest common divisor; LCM is the least common multiple. For ANY TWO positive integers a and b, HCF(a,b) × LCM(a,b) = a × b.",
+      "detailedExplanation": "HCF always divides LCM exactly. For fractions, HCF = HCF(num)/LCM(den) and LCM = LCM(num)/HCF(den).",
+      "analogy": "Traffic lights blinking at 6s and 8s align again at their LCM (24s); cutting 6m & 8m ribbons equally uses their HCF (2m).",
+      "importantFacts": [
+        "HCF × LCM = a × b (TWO numbers only)",
+        "LCM is always a multiple of HCF"
+      ],
+      "commonConfusion": "Applying HCF × LCM = a×b×c to THREE numbers (FALSE!).",
+      "examinerTraps": "Forgetting to reduce fractions to lowest terms before applying fraction HCF/LCM formulas.",
+      "exceptions": "Given HCF and LCM, a valid pair exists only if HCF divides LCM.",
+      "quickRecap": "Two numbers → HCF×LCM = product. Three numbers → prime-factorize directly.",
+      "formulaSummary": "HCF(a,b) × LCM(a,b) = a × b",
+      "diagramSpec": {
+        "title": "HCF, LCM & Product Identity — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  HCF(a,b) × LCM(a,b) = a × b",
+          "[2. Watch Trap] Forgetting to reduce fractions to lowest terms before applying fraction HCF/LCM formulas.",
+          "[3. Quick Check] Two numbers → HCF×LCM = product. Three numbers → prime-factorize directly."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "HCF, LCM & Product Identity — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "HCF is the greatest common divisor; LCM is the least common multiple. For ANY TWO positive integers a and b, H"
+          ],
+          [
+            "Common Error",
+            "Applying HCF × LCM = a×b×c to THREE numbers (FALSE!)."
+          ],
+          [
+            "Exception / Scope",
+            "Given HCF and LCM, a valid pair exists only if HCF divides LCM."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_num_04",
+      "topicId": "top_num",
+      "chapterId": "ch_num",
+      "subjectId": "sub_quant",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Unit Digit Cyclicity",
+      "titleHi": "इकाई अंक चक्रीयता",
+      "titleHinglish": "Unit Digit Cycles",
+      "learningObjective": "Find the last digit of large powers quickly using modular cycles.",
+      "difficultyLevel": 3,
+      "prerequisiteIds": [
+        "c_num_01"
+      ],
+      "basicExplanation": "Unit digits of integer powers repeat in cycles of 1, 2, or 4.",
+      "detailedExplanation": "0, 1, 5, 6 always keep themselves. 4 & 9 cycle every 2. 2, 3, 7, 8 cycle every 4: divide exponent by 4 and use remainder (treat remainder 0 as exponent 4).",
+      "analogy": "Clock hands reset every 12 hours; unit digits of 2^n reset every 4 steps (2,4,8,6,2,4,8,6...).",
+      "importantFacts": [
+        "Cycle 1: 0,1,5,6",
+        "Cycle 2: 4,9",
+        "Cycle 4: 2,3,7,8"
+      ],
+      "commonConfusion": "Plugging exponent 0 instead of 4 when remainder of n÷4 equals 0.",
+      "examinerTraps": "In subtraction problems, borrow 10 before subtracting a larger unit digit from a smaller one.",
+      "exceptions": "Power must be a positive integer for the remainder-0 → 4 rule.",
+      "quickRecap": "2,3,7,8 → exp mod 4 (if 0, use 4).",
+      "formulaSummary": "Last digit of a^n depends on (a mod 10) & (n mod 4)",
+      "diagramSpec": {
+        "title": "Unit Digit Cyclicity — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  Last digit of a^n depends on (a mod 10) & (n mod 4)",
+          "[2. Watch Trap] In subtraction problems, borrow 10 before subtracting a larger unit digit from a smaller one.",
+          "[3. Quick Check] 2,3,7,8 → exp mod 4 (if 0, use 4)."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Unit Digit Cyclicity — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Unit digits of integer powers repeat in cycles of 1, 2, or 4."
+          ],
+          [
+            "Common Error",
+            "Plugging exponent 0 instead of 4 when remainder of n÷4 equals 0."
+          ],
+          [
+            "Exception / Scope",
+            "Power must be a positive integer for the remainder-0 → 4 rule."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_original_abhyascore_2026",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_con_01",
+      "topicId": "top_const",
+      "chapterId": "ch_const",
+      "subjectId": "sub_polity",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Making of the Indian Constitution",
+      "titleHi": "संविधान का निर्माण",
+      "titleHinglish": "Constituent Assembly",
+      "learningObjective": "Recall the timeline, key committees, and adoption vs commencement dates.",
+      "difficultyLevel": 1,
+      "prerequisiteIds": [],
+      "basicExplanation": "The Constituent Assembly formed under the Cabinet Mission Plan (1946) met first on 9 Dec 1946. Dr. Rajendra Prasad became permanent President; Dr. B.R. Ambedkar chaired the Drafting Committee.",
+      "detailedExplanation": "The Constitution was ADOPTED on 26 November 1949 (Law/Constitution Day) and came into FULL FORCE on 26 January 1950 (Republic Day, chosen to honour Purna Swaraj 1930).",
+      "analogy": "Think of adoption (26 Nov 1949) as signing the blueprint and commencement (26 Jan 1950) as moving into the completed house.",
+      "importantFacts": [
+        "Cabinet Mission Plan: 1946",
+        "First sitting: 9 Dec 1946 (Sachchidananda Sinha interim)",
+        "Adopted: 26 Nov 1949 | Enforced: 26 Jan 1950"
+      ],
+      "commonConfusion": "Mixing up adoption date (26 Nov 1949) with commencement date (26 Jan 1950).",
+      "examinerTraps": "Certain provisions (citizenship, elections, provisional parliament) began on 26 Nov 1949 itself.",
+      "exceptions": "Constitutional Advisor was B.N. Rau (not a Drafting Committee member).",
+      "quickRecap": "Cabinet Mission → Assembly → Adopted 26 Nov 1949 → Enforced 26 Jan 1950.",
+      "formulaSummary": "2 yrs 11 mos 18 days framing",
+      "diagramSpec": {
+        "title": "Making of the Indian Constitution — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  2 yrs 11 mos 18 days framing",
+          "[2. Watch Trap] Certain provisions (citizenship, elections, provisional parliament) began on 26 Nov 1949 itself.",
+          "[3. Quick Check] Cabinet Mission → Assembly → Adopted 26 Nov 1949 → Enforced 26 Jan 1950."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Making of the Indian Constitution — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "The Constituent Assembly formed under the Cabinet Mission Plan (1946) met first on 9 Dec 1946. Dr. Rajendra Pr"
+          ],
+          [
+            "Common Error",
+            "Mixing up adoption date (26 Nov 1949) with commencement date (26 Jan 1950)."
+          ],
+          [
+            "Exception / Scope",
+            "Constitutional Advisor was B.N. Rau (not a Drafting Committee member)."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_constitution_india",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_con_02",
+      "topicId": "top_const",
+      "chapterId": "ch_const",
+      "subjectId": "sub_polity",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "The Preamble: Ideals & 42nd Amendment",
+      "titleHi": "प्रस्तावना और 42वाँ संशोधन",
+      "titleHinglish": "Preamble Essentials",
+      "learningObjective": "Understand the sequence of sovereign descriptors and the single Preamble amendment.",
+      "difficultyLevel": 2,
+      "prerequisiteIds": [
+        "c_con_01"
+      ],
+      "basicExplanation": "Based on Nehru's Objectives Resolution, the Preamble declares India Sovereign, Socialist, Secular, Democratic, Republic and commits to Justice, Liberty, Equality, and Fraternity.",
+      "detailedExplanation": "The 42nd Constitutional Amendment Act (1976) added exactly three words: Socialist, Secular, and Integrity. It is the ONLY amendment to the Preamble.",
+      "analogy": "The Preamble acts like the preface and compass of a book — summarizing purpose and guiding interpretation.",
+      "importantFacts": [
+        "Added by 42nd Amendment (1976): Socialist, Secular, Integrity",
+        "Preamble is neither a source of legislative power nor a prohibition on it"
+      ],
+      "commonConfusion": "Thinking 'Democratic' or 'Republic' was added in 1976.",
+      "examinerTraps": "Kesavananda Bharati (1973) held the Preamble IS part of the Constitution (overruling Berubari 1960).",
+      "exceptions": "Preamble itself is non-justiciable in courts.",
+      "quickRecap": "Order: Sovereign → Socialist → Secular → Democratic → Republic.",
+      "formulaSummary": "3 words added (1976): S, S, I",
+      "diagramSpec": {
+        "title": "The Preamble: Ideals & 42nd Amendment — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  3 words added (1976): S, S, I",
+          "[2. Watch Trap] Kesavananda Bharati (1973) held the Preamble IS part of the Constitution (overruling Berubari 1960).",
+          "[3. Quick Check] Order: Sovereign → Socialist → Secular → Democratic → Republic."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "The Preamble: Ideals & 42nd Amendment — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Based on Nehru's Objectives Resolution, the Preamble declares India Sovereign, Socialist, Secular, Democratic,"
+          ],
+          [
+            "Common Error",
+            "Thinking 'Democratic' or 'Republic' was added in 1976."
+          ],
+          [
+            "Exception / Scope",
+            "Preamble itself is non-justiciable in courts."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_constitution_india",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_con_03",
+      "topicId": "top_const",
+      "chapterId": "ch_const",
+      "subjectId": "sub_polity",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Sources of Constitutional Features",
+      "titleHi": "संविधान के स्रोत",
+      "titleHinglish": "Borrowed Features",
+      "learningObjective": "Map major constitutional institutions to their primary comparative inspirations.",
+      "difficultyLevel": 2,
+      "prerequisiteIds": [
+        "c_con_01"
+      ],
+      "basicExplanation": "The Assembly adapted features globally while tailoring them to Indian conditions (not blindly copying).",
+      "detailedExplanation": "Britain → Parliamentary govt, single citizenship, rule of law, writs. USA → Fundamental Rights, judicial review, impeachment. Ireland → DPSP. Canada → Strong Centre federation. Australia → Concurrent List.",
+      "analogy": "Like designing a custom home by taking ventilation ideas from one region and plumbing ideas from another.",
+      "importantFacts": [
+        "DPSP → Ireland",
+        "Concurrent List → Australia",
+        "Amendment procedure → South Africa",
+        "Fundamental Duties → USSR"
+      ],
+      "commonConfusion": "Swapping Canada (strong Centre / residuary powers with Centre) with USA (strong states).",
+      "examinerTraps": "Emergency suspension of Fundamental Rights derives from Weimar Constitution (Germany); structural emergency powers draw heavily from GOI Act 1935.",
+      "exceptions": "Core federal/judicial framework drew substantially from Government of India Act 1935.",
+      "quickRecap": "Pair each country with its signature feature in one comparison table.",
+      "formulaSummary": "Comparative mapping table",
+      "diagramSpec": {
+        "title": "Sources of Constitutional Features — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  Comparative mapping table",
+          "[2. Watch Trap] Emergency suspension of Fundamental Rights derives from Weimar Constitution (Germany); structural emergency powers draw heavily from GOI Act 1935.",
+          "[3. Quick Check] Pair each country with its signature feature in one comparison table."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Sources of Constitutional Features — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "The Assembly adapted features globally while tailoring them to Indian conditions (not blindly copying)."
+          ],
+          [
+            "Common Error",
+            "Swapping Canada (strong Centre / residuary powers with Centre) with USA (strong states)."
+          ],
+          [
+            "Exception / Scope",
+            "Core federal/judicial framework drew substantially from Government of India Act 1935."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_constitution_india",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_con_04",
+      "topicId": "top_const",
+      "chapterId": "ch_const",
+      "subjectId": "sub_polity",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Schedules & Parts Quick Map",
+      "titleHi": "अनुसूचियाँ और भाग",
+      "titleHinglish": "Schedules Overview",
+      "learningObjective": "Recall the 12 Schedules added originally (8) and by amendments (4).",
+      "difficultyLevel": 2,
+      "prerequisiteIds": [
+        "c_con_01"
+      ],
+      "basicExplanation": "Originally the Constitution had 8 Schedules; amendments expanded this to 12. Each groups administrative lists and oaths cleanly.",
+      "detailedExplanation": "Key exam favourites: 7th (Union/State/Concurrent Lists), 8th (22 recognized languages), 10th (Anti-defection, 52nd Amendment 1985), 11th (Panchayats, 73rd), 12th (Municipalities, 74th).",
+      "analogy": "Schedules work like appendices at the back of a manual so the main Articles stay concise.",
+      "importantFacts": [
+        "Original: 8 Schedules | Current: 12 Schedules",
+        "9th added by 1st Amendment (1951)",
+        "10th added by 52nd Amendment (1985)"
+      ],
+      "commonConfusion": "Confusing 11th (Panchayats, 73rd) with 12th (Municipalities, 74th).",
+      "examinerTraps": "Remember 8th Schedule currently lists 22 languages (originally 14).",
+      "exceptions": "9th Schedule laws remain subject to Basic Structure judicial review post-I.R. Coelho (2007).",
+      "quickRecap": "7=Lists, 8=Languages, 10=Defection, 11=Panchayats, 12=Municipalities.",
+      "formulaSummary": "8 original + 4 added = 12",
+      "diagramSpec": {
+        "title": "Schedules & Parts Quick Map — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  8 original + 4 added = 12",
+          "[2. Watch Trap] Remember 8th Schedule currently lists 22 languages (originally 14).",
+          "[3. Quick Check] 7=Lists, 8=Languages, 10=Defection, 11=Panchayats, 12=Municipalities."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Schedules & Parts Quick Map — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Originally the Constitution had 8 Schedules; amendments expanded this to 12. Each groups administrative lists "
+          ],
+          [
+            "Common Error",
+            "Confusing 11th (Panchayats, 73rd) with 12th (Municipalities, 74th)."
+          ],
+          [
+            "Exception / Scope",
+            "9th Schedule laws remain subject to Basic Structure judicial review post-I.R. Coelho (2007)."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_constitution_india",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_fr_01",
+      "topicId": "top_fr",
+      "chapterId": "ch_fr",
+      "subjectId": "sub_polity",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Fundamental Rights Overview (Part III)",
+      "titleHi": "मौलिक अधिकार परिचय (भाग III)",
+      "titleHinglish": "FR Basics",
+      "learningObjective": "Classify the 6 current Fundamental Rights and distinguish citizen-only vs universal rights.",
+      "difficultyLevel": 2,
+      "prerequisiteIds": [
+        "c_con_02"
+      ],
+      "basicExplanation": "Part III (Articles 12–35) guarantees 6 enforceable Fundamental Rights (originally 7; Right to Property moved to Art. 300A as a legal right by the 44th Amendment, 1978).",
+      "detailedExplanation": "Five key Articles apply ONLY to Indian citizens: 15, 16, 19, 29, and 30. Most others (e.g., 14, 20, 21, 21A, 25) extend to foreigners too.",
+      "analogy": "Part III acts as a shield protecting individuals from arbitrary state action — enforceable directly in courts.",
+      "importantFacts": [
+        "Currently 6 Fundamental Rights",
+        "Art. 15, 16, 19, 29, 30 → Citizens ONLY",
+        "Right to Property → Legal right (Art. 300A)"
+      ],
+      "commonConfusion": "Confusing 42nd Amendment (1976) with 44th Amendment (1978) for Right to Property.",
+      "examinerTraps": "Most FRs are available against the State, though some (like Art. 17 untouchability) also bind private individuals.",
+      "exceptions": "Fundamental Rights are NOT absolute; they carry reasonable restrictions.",
+      "quickRecap": "6 FRs, Part III, Art. 12–35; citizen-only code: 15-16-19-29-30.",
+      "formulaSummary": "44th Amend 1978 → Property = 300A",
+      "diagramSpec": {
+        "title": "Fundamental Rights Overview (Part III) — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  44th Amend 1978 → Property = 300A",
+          "[2. Watch Trap] Most FRs are available against the State, though some (like Art. 17 untouchability) also bind private individuals.",
+          "[3. Quick Check] 6 FRs, Part III, Art. 12–35; citizen-only code: 15-16-19-29-30."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Fundamental Rights Overview (Part III) — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Part III (Articles 12–35) guarantees 6 enforceable Fundamental Rights (originally 7; Right to Property moved t"
+          ],
+          [
+            "Common Error",
+            "Confusing 42nd Amendment (1976) with 44th Amendment (1978) for Right to Property."
+          ],
+          [
+            "Exception / Scope",
+            "Fundamental Rights are NOT absolute; they carry reasonable restrictions."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_constitution_india",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_fr_02",
+      "topicId": "top_fr",
+      "chapterId": "ch_fr",
+      "subjectId": "sub_polity",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Right to Equality (Articles 14–18)",
+      "titleHi": "समानता का अधिकार (अनुच्छेद 14–18)",
+      "titleHinglish": "Equality Art 14–18",
+      "learningObjective": "Distinguish equality before law, equal protection, non-discrimination, and abolition of titles.",
+      "difficultyLevel": 3,
+      "prerequisiteIds": [
+        "c_fr_01"
+      ],
+      "basicExplanation": "Articles 14–18 cover equality before law & equal protection (14), prohibition of discrimination on 5 grounds (15), equal public opportunity (16), abolition of untouchability (17), and abolition of titles (18).",
+      "detailedExplanation": "Equality before law (British origin) rejects privilege; equal protection of laws (US origin) permits reasonable classification among unequals.",
+      "analogy": "Giving equal textbooks is equality; giving larger-print books to visually impaired learners illustrates equitable classification.",
+      "importantFacts": [
+        "Art. 15 lists 5 grounds: religion, race, caste, sex, place of birth",
+        "Art. 17 abolishes untouchability completely",
+        "Art. 18 exempts military and academic distinctions"
+      ],
+      "commonConfusion": "Assuming Bharat Ratna or Padma awards violate Art. 18 (Supreme Court held they are awards, not prefixed/suffixed titles).",
+      "examinerTraps": "Art. 16 adds 'descent' and 'residence' beyond the 5 grounds of Art. 15.",
+      "exceptions": "Special provisions for children, women, and socially/educationally backward classes are permitted under Art. 15.",
+      "quickRecap": "14=Law, 15=Discrimination, 16=Public Jobs, 17=Untouchability, 18=Titles.",
+      "formulaSummary": "Art. 14–18",
+      "diagramSpec": {
+        "title": "Right to Equality (Articles 14–18) — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  Art. 14–18",
+          "[2. Watch Trap] Art. 16 adds 'descent' and 'residence' beyond the 5 grounds of Art. 15.",
+          "[3. Quick Check] 14=Law, 15=Discrimination, 16=Public Jobs, 17=Untouchability, 18=Titles."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Right to Equality (Articles 14–18) — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Articles 14–18 cover equality before law & equal protection (14), prohibition of discrimination on 5 grounds ("
+          ],
+          [
+            "Common Error",
+            "Assuming Bharat Ratna or Padma awards violate Art. 18 (Supreme Court held they are awards, not prefixed/suffix"
+          ],
+          [
+            "Exception / Scope",
+            "Special provisions for children, women, and socially/educationally backward classes are permitted under Art. 1"
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_constitution_india",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_fr_03",
+      "topicId": "top_fr",
+      "chapterId": "ch_fr",
+      "subjectId": "sub_polity",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Right to Freedom & Life (Articles 19–22)",
+      "titleHi": "स्वतंत्रता एवं जीवन का अधिकार (अनुच्छेद 19–22)",
+      "titleHinglish": "Freedom Art 19–22",
+      "learningObjective": "Map the 6 freedoms of Art. 19 and non-suspendable protections of Art. 20 & 21.",
+      "difficultyLevel": 3,
+      "prerequisiteIds": [
+        "c_fr_01"
+      ],
+      "basicExplanation": "Article 19(1) guarantees 6 freedoms to citizens (speech, peaceful assembly, associations, movement, residence, profession). Article 20 protects against ex-post facto laws, double jeopardy, and self-incrimination. Article 21 protects life and personal liberty.",
+      "detailedExplanation": "After the 44th Amendment (1978), Articles 20 and 21 can NEVER be suspended even during a National Emergency. Article 21A (86th Amendment, 2002) guarantees free and compulsory education (6–14 years).",
+      "analogy": "Art. 20 & 21 are the emergency floor beneath human dignity that the Constitution refuses to switch off.",
+      "importantFacts": [
+        "Art. 19(1): 6 freedoms (citizens only)",
+        "Art. 20 & 21: NEVER suspended during Emergency",
+        "Art. 21A: Free education age 6–14 (86th Amend 2002)"
+      ],
+      "commonConfusion": "Confusing Art. 20 (criminal-trial protections) with Art. 22 (arrest & preventive detention safeguards).",
+      "examinerTraps": "Double jeopardy in Art. 20(2) bars prosecution and punishment twice only before a COURT, not departmental inquiries.",
+      "exceptions": "Reasonable restrictions apply to Art. 19 freedoms.",
+      "quickRecap": "20 & 21 = non-suspendable; 21A = education (6–14).",
+      "formulaSummary": "Art. 19–22",
+      "diagramSpec": {
+        "title": "Right to Freedom & Life (Articles 19–22) — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  Art. 19–22",
+          "[2. Watch Trap] Double jeopardy in Art. 20(2) bars prosecution and punishment twice only before a COURT, not departmental inquiries.",
+          "[3. Quick Check] 20 & 21 = non-suspendable; 21A = education (6–14)."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Right to Freedom & Life (Articles 19–22) — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Article 19(1) guarantees 6 freedoms to citizens (speech, peaceful assembly, associations, movement, residence,"
+          ],
+          [
+            "Common Error",
+            "Confusing Art. 20 (criminal-trial protections) with Art. 22 (arrest & preventive detention safeguards)."
+          ],
+          [
+            "Exception / Scope",
+            "Reasonable restrictions apply to Art. 19 freedoms."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_constitution_india",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    },
+    {
+      "conceptId": "c_fr_04",
+      "topicId": "top_fr",
+      "chapterId": "ch_fr",
+      "subjectId": "sub_polity",
+      "examId": "ssc_cgl_t1",
+      "titleEn": "Constitutional Remedies & 5 Writs (Art. 32)",
+      "titleHi": "संवैधानिक उपचार एवं 5 रिट (अनुच्छेद 32)",
+      "titleHinglish": "Article 32 & Writs",
+      "learningObjective": "Identify the purpose and issuer limits of each of the five constitutional writs.",
+      "difficultyLevel": 4,
+      "prerequisiteIds": [
+        "c_fr_01"
+      ],
+      "basicExplanation": "Article 32 empowers citizens to approach the Supreme Court directly for Fundamental Right enforcement. High Courts issue writs under Article 226 (broader scope: includes legal rights too).",
+      "detailedExplanation": "The 5 writs: Habeas Corpus (produce detained body), Mandamus (command public duty), Prohibition (stop lower court exceeding jurisdiction), Certiorari (quash lower court order), Quo Warranto (challenge illegal holding of public office).",
+      "analogy": "Think of Prohibition as hitting the brake mid-trial, and Certiorari as erasing the order after the trial finishes.",
+      "importantFacts": [
+        "Art. 32: Supreme Court (FRs only)",
+        "Art. 226: High Courts (FRs + other legal rights)",
+        "Ambedkar called Art. 32 the 'heart and soul' of the Constitution"
+      ],
+      "commonConfusion": "Mixing up Prohibition (preventive, before order) with Certiorari (curative + preventive, after order).",
+      "examinerTraps": "Mandamus cannot be issued against the President, State Governors, or purely private non-public bodies.",
+      "exceptions": "Habeas Corpus can lie against both public authorities and private individuals.",
+      "quickRecap": "SC=Art.32 (FR only); HC=Art.226 (wider). Learn the 5 writ triggers.",
+      "formulaSummary": "5 Writs: HC, M, P, C, QW",
+      "diagramSpec": {
+        "title": "Constitutional Remedies & 5 Writs (Art. 32) — Flow",
+        "kind": "ASCII_FLOW",
+        "lines": [
+          "[1. Core Rule]  5 Writs: HC, M, P, C, QW",
+          "[2. Watch Trap] Mandamus cannot be issued against the President, State Governors, or purely private non-public bodies.",
+          "[3. Quick Check] SC=Art.32 (FR only); HC=Art.226 (wider). Learn the 5 writ triggers."
+        ],
+        "caption": "Original AbhyasCore conceptual flow diagram (DRAFT)."
+      },
+      "tableSpec": {
+        "title": "Constitutional Remedies & 5 Writs (Art. 32) — Quick Contrast",
+        "headers": [
+          "Dimension",
+          "Key Rule / Note"
+        ],
+        "rows": [
+          [
+            "Core Principle",
+            "Article 32 empowers citizens to approach the Supreme Court directly for Fundamental Right enforcement. High Co"
+          ],
+          [
+            "Common Error",
+            "Mixing up Prohibition (preventive, before order) with Certiorari (curative + preventive, after order)."
+          ],
+          [
+            "Exception / Scope",
+            "Habeas Corpus can lie against both public authorities and private individuals."
+          ]
+        ]
+      },
+      "contentVersion": "0.1.0",
+      "approvalStatus": "DRAFT",
+      "aiAuditStatus": "NOT_AUDITED",
+      "expertReviewStatus": "PENDING",
+      "sourceId": "src_constitution_india",
+      "licenseStatus": "ORIGINAL_AUTHORED"
+    }
+  ]
+}

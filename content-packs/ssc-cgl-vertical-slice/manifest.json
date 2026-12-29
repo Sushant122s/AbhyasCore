@@ -1,0 +1,29 @@
+{
+  "packId": "ssc_cgl_t1_vertical_slice_draft",
+  "title": "SSC CGL Tier-I Vertical Slice (DRAFT DEMO — Not Expert Reviewed)",
+  "examId": "ssc_cgl_t1",
+  "subjectId": "quant_and_polity",
+  "packType": "vertical_slice_demo",
+  "version": "0.1.0-draft",
+  "versionCode": 1,
+  "schemaVersion": 1,
+  "minAppVersionCode": 1,
+  "language": "en",
+  "sizeBytes": 388823,
+  "conceptCount": 24,
+  "questionCount": 160,
+  "cardCount": 96,
+  "dependencies": [],
+  "sourceIds": [
+    "src_original_abhyascore_2026",
+    "src_constitution_india"
+  ],
+  "createdAt": "2026-12-29",
+  "publishedAt": "2026-12-29",
+  "expiresAt": "",
+  "approvalStatus": "DRAFT",
+  "expertReviewStatus": "PENDING",
+  "signatureKeyId": "",
+  "signatureBase64": "",
+  "allowsRollback": false
+}

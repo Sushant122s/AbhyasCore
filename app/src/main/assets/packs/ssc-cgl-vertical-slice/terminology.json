@@ -1,0 +1,128 @@
+[
+  {
+    "termId": "term_pct",
+    "termEn": "Percentage",
+    "termHi": "प्रतिशत",
+    "termHinglish": "Pratishat",
+    "definition": "Quantity expressed per 100 units.",
+    "subjectArea": "Quant",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_cp",
+    "termEn": "Cost Price",
+    "termHi": "क्रय मूल्य",
+    "termHinglish": "Khareed Daam (CP)",
+    "definition": "Actual total cost including repair/transport overhead.",
+    "subjectArea": "Quant",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_sp",
+    "termEn": "Selling Price",
+    "termHi": "विक्रय मूल्य",
+    "termHinglish": "Bechne Ka Daam (SP)",
+    "definition": "Price received after markup/discount.",
+    "subjectArea": "Quant",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_mp",
+    "termEn": "Marked Price",
+    "termHi": "अंकित मूल्य",
+    "termHinglish": "MRP / List Price",
+    "definition": "Printed tag price on which discount is calculated.",
+    "subjectArea": "Quant",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_ratio",
+    "termEn": "Ratio",
+    "termHi": "अनुपात",
+    "termHinglish": "Anupat",
+    "definition": "Unitless comparison of two same-unit quantities.",
+    "subjectArea": "Quant",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_prop",
+    "termEn": "Proportion",
+    "termHi": "समानुपात",
+    "termHinglish": "Samanupat",
+    "definition": "Equality between two ratios (a·d = b·c).",
+    "subjectArea": "Quant",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_prime",
+    "termEn": "Prime Number",
+    "termHi": "अभाज्य संख्या",
+    "termHinglish": "Abhajya Sankhya",
+    "definition": "Integer >1 with exactly two positive factors.",
+    "subjectArea": "Quant",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_hcf",
+    "termEn": "HCF / GCD",
+    "termHi": "महत्तम समापवर्त्य",
+    "termHinglish": "HCF",
+    "definition": "Largest integer dividing all given integers.",
+    "subjectArea": "Quant",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_lcm",
+    "termEn": "LCM",
+    "termHi": "लघुत्तम समापवर्त्य",
+    "termHinglish": "LCM",
+    "definition": "Smallest positive multiple shared by given integers.",
+    "subjectArea": "Quant",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_const",
+    "termEn": "Constitution",
+    "termHi": "संविधान",
+    "termHinglish": "Samvidhan",
+    "definition": "Supreme legal framework governing the state.",
+    "subjectArea": "Polity",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_preamble",
+    "termEn": "Preamble",
+    "termHi": "प्रस्तावना",
+    "termHinglish": "Prastavana",
+    "definition": "Introductory statement of constitutional ideals.",
+    "subjectArea": "Polity",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_fr",
+    "termEn": "Fundamental Rights",
+    "termHi": "मौलिक अधिकार",
+    "termHinglish": "Maulik Adhikar",
+    "definition": "Justiciable rights guaranteed under Part III.",
+    "subjectArea": "Polity",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_writ",
+    "termEn": "Writ",
+    "termHi": "रिट / समादेश",
+    "termHinglish": "Writ",
+    "definition": "Formal judicial order issued under Art. 32 / 226.",
+    "subjectArea": "Polity",
+    "languageReviewStatus": "DRAFT"
+  },
+  {
+    "termId": "term_dpsp",
+    "termEn": "DPSP",
+    "termHi": "नीति निदेशक तत्व",
+    "termHinglish": "DPSP",
+    "definition": "Non-justiciable governance directives in Part IV.",
+    "subjectArea": "Polity",
+    "languageReviewStatus": "DRAFT"
+  }
+]

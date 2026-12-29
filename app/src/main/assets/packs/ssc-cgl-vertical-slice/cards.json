@@ -1,0 +1,866 @@
+[
+  {
+    "cardId": "card_fl_c_pct_01",
+    "conceptId": "c_pct_01",
+    "prompt": "Recall core rule: Fraction-to-Percentage Equivalence",
+    "answer": "1/8=12.5%, 3/8=37.5%, 5/8=62.5%, 7/8=87.5%.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_pct_01",
+    "conceptId": "c_pct_01",
+    "prompt": "Formula / Key Code — Fraction-to-Percentage Equivalence",
+    "answer": "Percent = (Part / Whole) × 100",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_pct_01",
+    "conceptId": "c_pct_01",
+    "prompt": "Examiner Trap — Fraction-to-Percentage Equivalence",
+    "answer": "Questions often write 37.5% (3/8) or 62.5% (5/8) expecting instant fraction substitution.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_pct_01",
+    "conceptId": "c_pct_01",
+    "prompt": "Key Exception — Fraction-to-Percentage Equivalence",
+    "answer": "Do not round repeating decimals like 1/3 too early inside multiplication chains.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_pct_02",
+    "conceptId": "c_pct_02",
+    "prompt": "Recall core rule: Percentage Increase & Decrease",
+    "answer": "Always verify WHICH number follows the word 'than' or 'of' — that is the denominator.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_pct_02",
+    "conceptId": "c_pct_02",
+    "prompt": "Formula / Key Code — Percentage Increase & Decrease",
+    "answer": "Change% = ((New - Old) / Old) × 100",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_pct_02",
+    "conceptId": "c_pct_02",
+    "prompt": "Examiner Trap — Percentage Increase & Decrease",
+    "answer": "Trap phrasing: 'by how much percent less than the NEW value' swaps the denominator.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_pct_02",
+    "conceptId": "c_pct_02",
+    "prompt": "Key Exception — Percentage Increase & Decrease",
+    "answer": "Base cannot be zero.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_pct_03",
+    "conceptId": "c_pct_03",
+    "prompt": "Recall core rule: Successive Percentage Changes",
+    "answer": "Use multipliers when 3+ changes or awkward fractions appear.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_pct_03",
+    "conceptId": "c_pct_03",
+    "prompt": "Formula / Key Code — Successive Percentage Changes",
+    "answer": "Net% = a + b + (a×b)/100",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_pct_03",
+    "conceptId": "c_pct_03",
+    "prompt": "Examiner Trap — Successive Percentage Changes",
+    "answer": "SSC loves pairing two unequal discounts or population growth followed by decline.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_pct_03",
+    "conceptId": "c_pct_03",
+    "prompt": "Key Exception — Successive Percentage Changes",
+    "answer": "Three changes require multiplying all three factors or chaining the two-term formula twice.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_pct_04",
+    "conceptId": "c_pct_04",
+    "prompt": "Recall core rule: Consumption & Expenditure Invariance",
+    "answer": "Flip the price ratio to get the consumption ratio when budget is fixed.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_pct_04",
+    "conceptId": "c_pct_04",
+    "prompt": "Formula / Key Code — Consumption & Expenditure Invariance",
+    "answer": "ΔQ% = -p/(100+p) × 100",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_pct_04",
+    "conceptId": "c_pct_04",
+    "prompt": "Examiner Trap — Consumption & Expenditure Invariance",
+    "answer": "Some questions allow spending to rise slightly (e.g., +10%) — then multiply both ratios directly.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_pct_04",
+    "conceptId": "c_pct_04",
+    "prompt": "Key Exception — Consumption & Expenditure Invariance",
+    "answer": "Formula shortcut works only when expenditure change is 0%.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_ratio_01",
+    "conceptId": "c_ratio_01",
+    "prompt": "Recall core rule: Ratio Simplification & Scaling",
+    "answer": "Match units → simplify via HCF → compute 1 unit value.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_ratio_01",
+    "conceptId": "c_ratio_01",
+    "prompt": "Formula / Key Code — Ratio Simplification & Scaling",
+    "answer": "Part A = (a / (a+b)) × Total",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_ratio_01",
+    "conceptId": "c_ratio_01",
+    "prompt": "Examiner Trap — Ratio Simplification & Scaling",
+    "answer": "Forgetting to sum ratio parts before dividing the total.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_ratio_01",
+    "conceptId": "c_ratio_01",
+    "prompt": "Key Exception — Ratio Simplification & Scaling",
+    "answer": "Cannot take ratios with negative scaling in pure distribution problems.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_ratio_02",
+    "conceptId": "c_ratio_02",
+    "prompt": "Recall core rule: Combining Ratios (A:B and B:C)",
+    "answer": "Align shared term → scale by LCM → reduce final ratio.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_ratio_02",
+    "conceptId": "c_ratio_02",
+    "prompt": "Formula / Key Code — Combining Ratios (A:B and B:C)",
+    "answer": "a:b and b:c → a·b2 : b1·b2 : b1·c",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_ratio_02",
+    "conceptId": "c_ratio_02",
+    "prompt": "Examiner Trap — Combining Ratios (A:B and B:C)",
+    "answer": "Questions sometimes state C:B instead of B:C — always align the common letter first.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_ratio_02",
+    "conceptId": "c_ratio_02",
+    "prompt": "Key Exception — Combining Ratios (A:B and B:C)",
+    "answer": "Does not apply if no variable connects the pairs.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_ratio_03",
+    "conceptId": "c_ratio_03",
+    "prompt": "Recall core rule: Proportion: Mean, Third & Fourth",
+    "answer": "Extremes product = Means product handles all three forms.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_ratio_03",
+    "conceptId": "c_ratio_03",
+    "prompt": "Formula / Key Code — Proportion: Mean, Third & Fourth",
+    "answer": "a:b :: c:d ⇔ a×d = b×c",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_ratio_03",
+    "conceptId": "c_ratio_03",
+    "prompt": "Examiner Trap — Proportion: Mean, Third & Fourth",
+    "answer": "Input order matters: third proportional of (a, b) differs from (b, a).",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_ratio_03",
+    "conceptId": "c_ratio_03",
+    "prompt": "Key Exception — Proportion: Mean, Third & Fourth",
+    "answer": "Mean proportional in real numbers requires a·b ≥ 0.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_ratio_04",
+    "conceptId": "c_ratio_04",
+    "prompt": "Recall core rule: Mixtures & Alligation Rule",
+    "answer": "Convert everything to the same metric (CP or % concentration) before applying cross-difference.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_ratio_04",
+    "conceptId": "c_ratio_04",
+    "prompt": "Formula / Key Code — Mixtures & Alligation Rule",
+    "answer": "(Q_c / Q_d) = (D - M) / (M - C)",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_ratio_04",
+    "conceptId": "c_ratio_04",
+    "prompt": "Examiner Trap — Mixtures & Alligation Rule",
+    "answer": "Mixing 0% water with milk sets Cheaper = 0 in concentration problems.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_ratio_04",
+    "conceptId": "c_ratio_04",
+    "prompt": "Key Exception — Mixtures & Alligation Rule",
+    "answer": "Mean cannot lie outside [Cheaper, Dearer].",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_pl_01",
+    "conceptId": "c_pl_01",
+    "prompt": "Recall core rule: Cost Price, Selling Price & Profit/Loss%",
+    "answer": "Effective CP = purchase price + overheads; always base standard % on CP.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_pl_01",
+    "conceptId": "c_pl_01",
+    "prompt": "Formula / Key Code — Cost Price, Selling Price & Profit/Loss%",
+    "answer": "SP = CP × (1 ± r/100)",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_pl_01",
+    "conceptId": "c_pl_01",
+    "prompt": "Examiner Trap — Cost Price, Selling Price & Profit/Loss%",
+    "answer": "Watch for wording: 'calculated on selling price' flips standard convention.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_pl_01",
+    "conceptId": "c_pl_01",
+    "prompt": "Key Exception — Cost Price, Selling Price & Profit/Loss%",
+    "answer": "Additional repair/transport overhead adds to effective CP.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_pl_02",
+    "conceptId": "c_pl_02",
+    "prompt": "Recall core rule: Marked Price & Successive Discounts",
+    "answer": "Link CP → MP via markup, then MP → SP via discount.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_pl_02",
+    "conceptId": "c_pl_02",
+    "prompt": "Formula / Key Code — Marked Price & Successive Discounts",
+    "answer": "d_eq = d1 + d2 - (d1·d2)/100",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_pl_02",
+    "conceptId": "c_pl_02",
+    "prompt": "Examiner Trap — Marked Price & Successive Discounts",
+    "answer": "Shopkeeper markup % applies to CP; discount % applies to MP.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_pl_02",
+    "conceptId": "c_pl_02",
+    "prompt": "Key Exception — Marked Price & Successive Discounts",
+    "answer": "Zero discount gives SP = MP.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_pl_03",
+    "conceptId": "c_pl_03",
+    "prompt": "Recall core rule: Equal Selling Price Profit/Loss Trap",
+    "answer": "Same CP → break even. Same SP → ALWAYS net loss x²/100%.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_pl_03",
+    "conceptId": "c_pl_03",
+    "prompt": "Formula / Key Code — Equal Selling Price Profit/Loss Trap",
+    "answer": "Net Loss% (same SP) = x² / 100",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_pl_03",
+    "conceptId": "c_pl_03",
+    "prompt": "Examiner Trap — Equal Selling Price Profit/Loss Trap",
+    "answer": "SSC asks for rupee loss, not only % — compute total CP via SP/(1±x/100).",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_pl_03",
+    "conceptId": "c_pl_03",
+    "prompt": "Key Exception — Equal Selling Price Profit/Loss Trap",
+    "answer": "Only symmetric +x% and -x% uses x²/100% directly.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_pl_04",
+    "conceptId": "c_pl_04",
+    "prompt": "Recall core rule: Dishonest Dealer (Weight Ratio)",
+    "answer": "False weight multiplies effective profit by Claimed/Actual.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_pl_04",
+    "conceptId": "c_pl_04",
+    "prompt": "Formula / Key Code — Dishonest Dealer (Weight Ratio)",
+    "answer": "P% = ((Claimed - Actual) / Actual) × 100",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_pl_04",
+    "conceptId": "c_pl_04",
+    "prompt": "Examiner Trap — Dishonest Dealer (Weight Ratio)",
+    "answer": "If the seller also cheats while BUYING, multiply by (Received/Paid).",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_pl_04",
+    "conceptId": "c_pl_04",
+    "prompt": "Key Exception — Dishonest Dealer (Weight Ratio)",
+    "answer": "Always express claimed and actual weights in the same unit (grams).",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_num_01",
+    "conceptId": "c_num_01",
+    "prompt": "Recall core rule: Divisibility Rules (2,3,4,5,8,9,11)",
+    "answer": "Composite divisor → split into coprime factors only.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_num_01",
+    "conceptId": "c_num_01",
+    "prompt": "Formula / Key Code — Divisibility Rules (2,3,4,5,8,9,11)",
+    "answer": "N div by a·b (gcd=1) ⇔ div by a & b",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_num_01",
+    "conceptId": "c_num_01",
+    "prompt": "Examiner Trap — Divisibility Rules (2,3,4,5,8,9,11)",
+    "answer": "Missing zero as a valid multiple of 11 in alternating sum difference.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_num_01",
+    "conceptId": "c_num_01",
+    "prompt": "Key Exception — Divisibility Rules (2,3,4,5,8,9,11)",
+    "answer": "Coprime factor test applies ONLY when HCF(f1, f2) = 1.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_num_02",
+    "conceptId": "c_num_02",
+    "prompt": "Recall core rule: Prime & Composite Numbers",
+    "answer": "2=only even prime, 1=neither, 91=7×13 composite.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_num_02",
+    "conceptId": "c_num_02",
+    "prompt": "Formula / Key Code — Prime & Composite Numbers",
+    "answer": "Test primes p ≤ √n",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_num_02",
+    "conceptId": "c_num_02",
+    "prompt": "Examiner Trap — Prime & Composite Numbers",
+    "answer": "Remember: 51 (3×17), 57 (3×19), 87 (3×29), 91 (7×13) are NOT prime!",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_num_02",
+    "conceptId": "c_num_02",
+    "prompt": "Key Exception — Prime & Composite Numbers",
+    "answer": "To test if n is prime, check prime divisors only up to √n.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_num_03",
+    "conceptId": "c_num_03",
+    "prompt": "Recall core rule: HCF, LCM & Product Identity",
+    "answer": "Two numbers → HCF×LCM = product. Three numbers → prime-factorize directly.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_num_03",
+    "conceptId": "c_num_03",
+    "prompt": "Formula / Key Code — HCF, LCM & Product Identity",
+    "answer": "HCF(a,b) × LCM(a,b) = a × b",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_num_03",
+    "conceptId": "c_num_03",
+    "prompt": "Examiner Trap — HCF, LCM & Product Identity",
+    "answer": "Forgetting to reduce fractions to lowest terms before applying fraction HCF/LCM formulas.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_num_03",
+    "conceptId": "c_num_03",
+    "prompt": "Key Exception — HCF, LCM & Product Identity",
+    "answer": "Given HCF and LCM, a valid pair exists only if HCF divides LCM.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_num_04",
+    "conceptId": "c_num_04",
+    "prompt": "Recall core rule: Unit Digit Cyclicity",
+    "answer": "2,3,7,8 → exp mod 4 (if 0, use 4).",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_num_04",
+    "conceptId": "c_num_04",
+    "prompt": "Formula / Key Code — Unit Digit Cyclicity",
+    "answer": "Last digit of a^n depends on (a mod 10) & (n mod 4)",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_num_04",
+    "conceptId": "c_num_04",
+    "prompt": "Examiner Trap — Unit Digit Cyclicity",
+    "answer": "In subtraction problems, borrow 10 before subtracting a larger unit digit from a smaller one.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_num_04",
+    "conceptId": "c_num_04",
+    "prompt": "Key Exception — Unit Digit Cyclicity",
+    "answer": "Power must be a positive integer for the remainder-0 → 4 rule.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_con_01",
+    "conceptId": "c_con_01",
+    "prompt": "Recall core rule: Making of the Indian Constitution",
+    "answer": "Cabinet Mission → Assembly → Adopted 26 Nov 1949 → Enforced 26 Jan 1950.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_con_01",
+    "conceptId": "c_con_01",
+    "prompt": "Formula / Key Code — Making of the Indian Constitution",
+    "answer": "2 yrs 11 mos 18 days framing",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_con_01",
+    "conceptId": "c_con_01",
+    "prompt": "Examiner Trap — Making of the Indian Constitution",
+    "answer": "Certain provisions (citizenship, elections, provisional parliament) began on 26 Nov 1949 itself.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_con_01",
+    "conceptId": "c_con_01",
+    "prompt": "Key Exception — Making of the Indian Constitution",
+    "answer": "Constitutional Advisor was B.N. Rau (not a Drafting Committee member).",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_con_02",
+    "conceptId": "c_con_02",
+    "prompt": "Recall core rule: The Preamble: Ideals & 42nd Amendment",
+    "answer": "Order: Sovereign → Socialist → Secular → Democratic → Republic.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_con_02",
+    "conceptId": "c_con_02",
+    "prompt": "Formula / Key Code — The Preamble: Ideals & 42nd Amendment",
+    "answer": "3 words added (1976): S, S, I",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_con_02",
+    "conceptId": "c_con_02",
+    "prompt": "Examiner Trap — The Preamble: Ideals & 42nd Amendment",
+    "answer": "Kesavananda Bharati (1973) held the Preamble IS part of the Constitution (overruling Berubari 1960).",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_con_02",
+    "conceptId": "c_con_02",
+    "prompt": "Key Exception — The Preamble: Ideals & 42nd Amendment",
+    "answer": "Preamble itself is non-justiciable in courts.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_con_03",
+    "conceptId": "c_con_03",
+    "prompt": "Recall core rule: Sources of Constitutional Features",
+    "answer": "Pair each country with its signature feature in one comparison table.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_con_03",
+    "conceptId": "c_con_03",
+    "prompt": "Formula / Key Code — Sources of Constitutional Features",
+    "answer": "Comparative mapping table",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_con_03",
+    "conceptId": "c_con_03",
+    "prompt": "Examiner Trap — Sources of Constitutional Features",
+    "answer": "Emergency suspension of Fundamental Rights derives from Weimar Constitution (Germany); structural emergency powers draw heavily from GOI Act 1935.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_con_03",
+    "conceptId": "c_con_03",
+    "prompt": "Key Exception — Sources of Constitutional Features",
+    "answer": "Core federal/judicial framework drew substantially from Government of India Act 1935.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_con_04",
+    "conceptId": "c_con_04",
+    "prompt": "Recall core rule: Schedules & Parts Quick Map",
+    "answer": "7=Lists, 8=Languages, 10=Defection, 11=Panchayats, 12=Municipalities.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_con_04",
+    "conceptId": "c_con_04",
+    "prompt": "Formula / Key Code — Schedules & Parts Quick Map",
+    "answer": "8 original + 4 added = 12",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_con_04",
+    "conceptId": "c_con_04",
+    "prompt": "Examiner Trap — Schedules & Parts Quick Map",
+    "answer": "Remember 8th Schedule currently lists 22 languages (originally 14).",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_con_04",
+    "conceptId": "c_con_04",
+    "prompt": "Key Exception — Schedules & Parts Quick Map",
+    "answer": "9th Schedule laws remain subject to Basic Structure judicial review post-I.R. Coelho (2007).",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_fr_01",
+    "conceptId": "c_fr_01",
+    "prompt": "Recall core rule: Fundamental Rights Overview (Part III)",
+    "answer": "6 FRs, Part III, Art. 12–35; citizen-only code: 15-16-19-29-30.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_fr_01",
+    "conceptId": "c_fr_01",
+    "prompt": "Formula / Key Code — Fundamental Rights Overview (Part III)",
+    "answer": "44th Amend 1978 → Property = 300A",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_fr_01",
+    "conceptId": "c_fr_01",
+    "prompt": "Examiner Trap — Fundamental Rights Overview (Part III)",
+    "answer": "Most FRs are available against the State, though some (like Art. 17 untouchability) also bind private individuals.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_fr_01",
+    "conceptId": "c_fr_01",
+    "prompt": "Key Exception — Fundamental Rights Overview (Part III)",
+    "answer": "Fundamental Rights are NOT absolute; they carry reasonable restrictions.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_fr_02",
+    "conceptId": "c_fr_02",
+    "prompt": "Recall core rule: Right to Equality (Articles 14–18)",
+    "answer": "14=Law, 15=Discrimination, 16=Public Jobs, 17=Untouchability, 18=Titles.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_fr_02",
+    "conceptId": "c_fr_02",
+    "prompt": "Formula / Key Code — Right to Equality (Articles 14–18)",
+    "answer": "Art. 14–18",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_fr_02",
+    "conceptId": "c_fr_02",
+    "prompt": "Examiner Trap — Right to Equality (Articles 14–18)",
+    "answer": "Art. 16 adds 'descent' and 'residence' beyond the 5 grounds of Art. 15.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_fr_02",
+    "conceptId": "c_fr_02",
+    "prompt": "Key Exception — Right to Equality (Articles 14–18)",
+    "answer": "Special provisions for children, women, and socially/educationally backward classes are permitted under Art. 15.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_fr_03",
+    "conceptId": "c_fr_03",
+    "prompt": "Recall core rule: Right to Freedom & Life (Articles 19–22)",
+    "answer": "20 & 21 = non-suspendable; 21A = education (6–14).",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_fr_03",
+    "conceptId": "c_fr_03",
+    "prompt": "Formula / Key Code — Right to Freedom & Life (Articles 19–22)",
+    "answer": "Art. 19–22",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_fr_03",
+    "conceptId": "c_fr_03",
+    "prompt": "Examiner Trap — Right to Freedom & Life (Articles 19–22)",
+    "answer": "Double jeopardy in Art. 20(2) bars prosecution and punishment twice only before a COURT, not departmental inquiries.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_fr_03",
+    "conceptId": "c_fr_03",
+    "prompt": "Key Exception — Right to Freedom & Life (Articles 19–22)",
+    "answer": "Reasonable restrictions apply to Art. 19 freedoms.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fl_c_fr_04",
+    "conceptId": "c_fr_04",
+    "prompt": "Recall core rule: Constitutional Remedies & 5 Writs (Art. 32)",
+    "answer": "SC=Art.32 (FR only); HC=Art.226 (wider). Learn the 5 writ triggers.",
+    "cardType": "FLASHCARD",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_fm_c_fr_04",
+    "conceptId": "c_fr_04",
+    "prompt": "Formula / Key Code — Constitutional Remedies & 5 Writs (Art. 32)",
+    "answer": "5 Writs: HC, M, P, C, QW",
+    "cardType": "FORMULA",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_tr_c_fr_04",
+    "conceptId": "c_fr_04",
+    "prompt": "Examiner Trap — Constitutional Remedies & 5 Writs (Art. 32)",
+    "answer": "Mandamus cannot be issued against the President, State Governors, or purely private non-public bodies.",
+    "cardType": "TRAP",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  },
+  {
+    "cardId": "card_ex_c_fr_04",
+    "conceptId": "c_fr_04",
+    "prompt": "Key Exception — Constitutional Remedies & 5 Writs (Art. 32)",
+    "answer": "Habeas Corpus can lie against both public authorities and private individuals.",
+    "cardType": "EXCEPTION",
+    "language": "en",
+    "approvalStatus": "DRAFT"
+  }
+]

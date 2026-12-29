@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AbhyasCore</string>
+    <string name="nav_home">होम</string>
+    <string name="nav_learn">सीखें</string>
+    <string name="nav_practice">अभ्यास</string>
+    <string name="nav_revise">दोहराएं</string>
+    <string name="nav_more">अधिक</string>
+    <string name="offline_badge">ऑफ़लाइन तैयार</string>
+    <string name="draft_warning">ड्राफ़्ट / डेमो सामग्री — विशेषज्ञ द्वारा जांची नहीं गई</string>
+</resources>

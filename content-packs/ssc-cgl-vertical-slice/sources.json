@@ -1,0 +1,26 @@
+[
+  {
+    "sourceId": "src_original_abhyascore_2026",
+    "title": "AbhyasCore First-Party Original Draft Content",
+    "url": "",
+    "organization": "AbhyasCore Project",
+    "publicationDate": "2026-12-29",
+    "accessDate": "2026-12-29",
+    "edition": "v0.1-draft",
+    "licenseType": "First-party original authored",
+    "commercialOk": true,
+    "attributionRequired": false
+  },
+  {
+    "sourceId": "src_constitution_india",
+    "title": "Constitution of India (official factual reference only)",
+    "url": "https://legislative.gov.in",
+    "organization": "Government of India",
+    "publicationDate": "1950-01-26",
+    "accessDate": "2026-12-29",
+    "edition": "Reference",
+    "licenseType": "Official statutory facts; original explanations authored",
+    "commercialOk": true,
+    "attributionRequired": true
+  }
+]
