@@ -1,9 +1,10 @@
 package `in`.abhyascore.app.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -18,29 +19,27 @@ import `in`.abhyascore.core.common.*
 import `in`.abhyascore.core.database.entities.*
 import `in`.abhyascore.core.designsystem.*
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 @Composable
 fun OnboardingScreen(
     exams: List<ExamEntity>,
     initialLanguage: LanguageCode,
     initialExamId: String,
-    onFinish: (LanguageCode, String) -> Unit
+    initialDailyMinutes: Int,
+    onFinish: (LanguageCode, String, Int) -> Unit
 ) {
     var lang by remember { mutableStateOf(initialLanguage) }
     var examId by remember { mutableStateOf(initialExamId) }
+    var dailyMin by remember { mutableIntStateOf(initialDailyMinutes) }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.md)) {
         item {
-            Spacer(Modifier.height(12.dp))
-            Text("AbhyasCore", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            Text("Offline-first self-study & question mastery. Zero account, zero ads, zero live-class dependency.", style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(6.dp))
-            DraftContentBanner("Initial bundle contains SSC CGL Tier-I DRAFT demo content (not expert reviewed).")
+            Spacer(Modifier.height(AbhyasSpacing.sm))
+            Text("AbhyasCore", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+            Text("Your calm, offline-first study companion. No account, no ads, no clutter.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        item { SectionHeader("1. Choose Language") }
+        item { SectionHeader("1. Choose language") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(LanguageCode.EN, LanguageCode.HI, LanguageCode.HINGLISH).forEach { code ->
@@ -48,83 +47,144 @@ fun OnboardingScreen(
                 }
             }
         }
-        item { SectionHeader("2. Choose Target Exam") }
+        item { SectionHeader("2. Daily study time") }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(15, 30, 45, 60).forEach { m ->
+                    FilterChip(selected = dailyMin == m, onClick = { dailyMin = m }, label = { Text("${m}m") })
+                }
+            }
+        }
+        item { SectionHeader("3. Target examination") }
         items(exams.take(8), key = { it.examId }) { e ->
-            OutlinedCard(
-                modifier = Modifier.fillMaxWidth().clickable { examId = e.examId }
+            Surface(
+                modifier = Modifier.fillMaxWidth().clickable { examId = e.examId },
+                shape = RoundedCornerShape(AbhyasRadius.card),
+                color = if (examId == e.examId) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
             ) {
                 Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(e.officialName, fontWeight = if (examId == e.examId) FontWeight.Bold else FontWeight.Normal)
-                        Text(if (e.contentAvailable) "Draft demo pack bundled" else "Registry ready • content coming later", style = MaterialTheme.typography.labelMedium)
+                        Text(e.officialName, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (e.contentAvailable) "Draft demo pack ready offline" else "Coming later — exam registered",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                     RadioButton(selected = examId == e.examId, onClick = { examId = e.examId })
                 }
             }
         }
         item {
-            Button(onClick = { onFinish(lang, examId) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Start Offline Learning")
+            Button(onClick = { onFinish(lang, examId, dailyMin) }, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
+                Text("Start Learning")
             }
+            GentleDraftNotice("Current SSC CGL Tier-I demo content is draft and awaiting expert review.")
         }
     }
 }
 
 @Composable
-fun MoreHubScreen(strings: LocalizedStrings, onNavigate: (Screen) -> Unit) {
-    val items = listOf(
-        Triple("Exam Registry", "21 Indian exams & staleness dates", Screen.ExamSelector),
-        Triple("Offline Search", "Unicode + Hinglish aliases", Screen.Search),
-        Triple("Study Analytics", "Honest mastery & recall metrics", Screen.Analytics),
-        Triple("Weakness Dashboard", "Concepts needing foundation", Screen.Weakness),
-        Triple("Mistake Analysis", "12-category diagnosis", Screen.Mistakes),
-        Triple("Flashcards & Formulas", "Active recall vault", Screen.Vault),
-        Triple("Bookmarks", "Saved concepts & questions", Screen.Bookmarks),
-        Triple("Personal Notes", "Local offline study notes", Screen.Notes),
-        Triple("Study History", "Append-only attempts & tests", Screen.History),
-        Triple("Content Pack Manager", "Installed packs & storage", Screen.Packs),
-        Triple("Update Centre", "Content OTA vs Binary Update", Screen.Updates),
-        Triple("Report Content Error", "Offline dispute queue", Screen.Dispute),
-        Triple("Backup & Restore", "Account-free local JSON backup", Screen.Backup),
-        Triple("Settings", "Language, theme, text size, reset", Screen.Settings)
-    )
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        item { SectionHeader("Tools & Management", strings.offlineReady) }
-        items(items) { (title, sub, target) ->
-            OutlinedCard(Modifier.fillMaxWidth().clickable { onNavigate(target) }) {
-                Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(title, style = MaterialTheme.typography.titleMedium)
-                        Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+fun ProfileHubScreen(
+    strings: LocalizedStrings,
+    activeExam: ExamEntity?,
+    prefs: UserPreferences,
+    onDailyMinutes: (Int) -> Unit,
+    onNavigate: (Screen) -> Unit
+) {
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.lg)) {
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(AbhyasRadius.hero),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+            ) {
+                Column(Modifier.padding(AbhyasSpacing.lg), verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Self-Study Learner", style = MaterialTheme.typography.titleLarge)
+                            Text(activeExam?.officialName ?: "No exam selected", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        OfflineReadyChip(strings.offlineReady)
                     }
-                    Icon(Icons.Outlined.ChevronRight, null)
+                    HorizontalDivider(thickness = 0.5.dp)
+                    Text("Daily study target: ${prefs.dailyStudyMinutes} min", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(15, 30, 45, 60).forEach { m ->
+                            FilterChip(selected = prefs.dailyStudyMinutes == m, onClick = { onDailyMinutes(m) }, label = { Text("${m}m") })
+                        }
+                    }
                 }
             }
+        }
+        item {
+            GroupedMenuSection(
+                title = "Progress & Insights",
+                rows = listOf(
+                    MenuRowData(Icons.Outlined.Insights, "Performance & analytics", "Unseen accuracy & subject progress") { onNavigate(Screen.Analytics) },
+                    MenuRowData(Icons.Outlined.WarningAmber, "Mistake analysis", "Patterns behind missed answers") { onNavigate(Screen.Mistakes) },
+                    MenuRowData(Icons.Outlined.TrackChanges, "Weak concepts", "Topics needing extra focus") { onNavigate(Screen.Weakness) },
+                    MenuRowData(Icons.Outlined.History, "Mock-test history", "Past scores & attempt log") { onNavigate(Screen.History) }
+                )
+            )
+        }
+        item {
+            GroupedMenuSection(
+                title = "Study Vault",
+                rows = listOf(
+                    MenuRowData(Icons.Outlined.Style, "Flashcards & formulas", "Quick recall deck") { onNavigate(Screen.Vault) },
+                    MenuRowData(Icons.Outlined.Bookmark, "Bookmarks", "Saved concepts & questions") { onNavigate(Screen.Bookmarks) },
+                    MenuRowData(Icons.Outlined.EditNote, "Personal notes", "Stored offline on device") { onNavigate(Screen.Notes) }
+                )
+            )
+        }
+        item {
+            GroupedMenuSection(
+                title = "Exam & Content",
+                rows = listOf(
+                    MenuRowData(Icons.Outlined.School, "Switch exam", "21 Indian examinations") { onNavigate(Screen.ExamSelector) },
+                    MenuRowData(Icons.Outlined.Download, "Content downloads", "Installed offline packs") { onNavigate(Screen.Packs) },
+                    MenuRowData(Icons.Outlined.SystemUpdate, "Updates", "Content packs & app updates") { onNavigate(Screen.Updates) },
+                    MenuRowData(Icons.Outlined.Flag, "Report content issue", "Offline review queue") { onNavigate(Screen.Dispute()) }
+                )
+            )
+        }
+        item {
+            GroupedMenuSection(
+                title = "App & Data",
+                rows = listOf(
+                    MenuRowData(Icons.Outlined.Search, "Search everything", "Concepts, formulas, questions") { onNavigate(Screen.Search) },
+                    MenuRowData(Icons.Outlined.Backup, "Backup & restore", "Local SHA-256 JSON export") { onNavigate(Screen.Backup) },
+                    MenuRowData(Icons.Outlined.Settings, "Settings", "Language, theme, text size") { onNavigate(Screen.Settings) }
+                )
+            )
         }
     }
 }
 
 @Composable
 fun ExamSelectorScreen(exams: List<ExamEntity>, activeExamId: String, onSelect: (String) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { SectionHeader("Extensible Exam Registry", "${exams.size} configured examinations") }
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.xs)) {
+        item { SectionHeader("Choose your exam", "Shared engine supporting ${exams.size} Indian exams") }
         items(exams, key = { it.examId }) { e ->
-            ElevatedCard(Modifier.fillMaxWidth().clickable { onSelect(e.examId) }) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(e.officialName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        if (e.examId == activeExamId) StatusPill("Active")
+            Surface(
+                modifier = Modifier.fillMaxWidth().clickable { onSelect(e.examId) },
+                shape = RoundedCornerShape(AbhyasRadius.card),
+                color = if (e.examId == activeExamId) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+            ) {
+                Row(Modifier.padding(AbhyasSpacing.md), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(e.officialName, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (e.contentAvailable) "Draft demo pack installed" else "Content pack coming later",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                    Text("${e.category} • ${e.formatType} • Year ${e.applicableYear}", style = MaterialTheme.typography.labelMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StatusPill(e.verificationStatus)
-                        StatusPill(if (e.contentAvailable) "Draft Pack Ready" else "0 Content Yet")
-                    }
-                    Text("Verified: ${e.lastVerifiedAt.ifBlank { "Never" }} • Valid until: ${e.validUntil.ifBlank { "Unset" }}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (e.examId == activeExamId) StatusPill("Active", MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
                 }
             }
         }
@@ -143,7 +203,7 @@ fun SearchScreen(
     var conceptHits by remember { mutableStateOf<List<ConceptEntity>>(emptyList()) }
     var questionHits by remember { mutableStateOf<List<QuestionEntity>>(emptyList()) }
 
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
         item {
             OutlinedTextField(
                 value = query,
@@ -157,17 +217,23 @@ fun SearchScreen(
                 },
                 label = { Text(strings.searchPlaceholder) },
                 leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            Text("Try: 'pratishat', 'percentage', 'maulik adhikar', 'profit', 'article 19'", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Try: pratishat, percentage, maulik adhikar, profit, writ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (conceptHits.isNotEmpty()) {
             item { SectionHeader("Concepts (${conceptHits.size})") }
             items(conceptHits, key = { it.conceptId }) { c ->
-                OutlinedCard(Modifier.fillMaxWidth().clickable { onOpenConcept(c.conceptId) }) {
-                    Column(Modifier.padding(12.dp)) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clickable { onOpenConcept(c.conceptId) },
+                    shape = RoundedCornerShape(AbhyasRadius.card),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                ) {
+                    Column(Modifier.padding(14.dp)) {
                         Text(c.titleEn, style = MaterialTheme.typography.titleMedium)
-                        Text(c.titleHi, style = MaterialTheme.typography.labelMedium)
+                        if (c.titleHi.isNotBlank()) Text(c.titleHi, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -175,18 +241,22 @@ fun SearchScreen(
         if (questionHits.isNotEmpty()) {
             item { SectionHeader("Questions (${questionHits.size})") }
             items(questionHits, key = { it.questionId }) { q ->
-                OutlinedCard(Modifier.fillMaxWidth()) {
-                    Text(q.bodyEn, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+                Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                    Text(q.bodyEn, Modifier.padding(14.dp), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
         if (query.isBlank() && terminology.isNotEmpty()) {
-            item { SectionHeader("Bilingual Glossary (${terminology.size} terms)") }
-            items(terminology.take(15), key = { it.termId }) { t ->
-                OutlinedCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(10.dp)) {
-                        Text("${t.termEn} / ${t.termHi} (${t.termHinglish})", fontWeight = FontWeight.SemiBold)
-                        Text(t.definition, style = MaterialTheme.typography.bodyMedium)
+            item { SectionHeader("Key Terms (EN / HI / Hinglish)") }
+            items(terminology.take(14), key = { it.termId }) { t ->
+                Surface(
+                    shape = RoundedCornerShape(AbhyasRadius.card),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                ) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("${t.termEn} · ${t.termHi} (${t.termHinglish})", style = MaterialTheme.typography.titleMedium)
+                        Text(t.definition, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -196,28 +266,21 @@ fun SearchScreen(
 
 @Composable
 fun AnalyticsScreen(
+    subjects: List<SubjectEntity>,
     concepts: List<ConceptEntity>,
     questions: List<QuestionEntity>,
     progressList: List<ConceptProgressEntity>,
     attempts: List<AttemptEntity>,
     testResults: List<TestResultEntity>
 ) {
+    val pMap = remember(progressList) { progressList.associateBy { it.conceptId } }
     val unseen = attempts.filter { it.isUnseen }
     val unseenAcc = if (unseen.isNotEmpty()) "${unseen.count { it.isCorrect } * 100 / unseen.size}%" else "—"
     val overallAcc = if (attempts.isNotEmpty()) "${attempts.count { it.isCorrect } * 100 / attempts.size}%" else "—"
-    val readCount = progressList.count { it.isRead }
-    val avgMastery = if (progressList.isNotEmpty()) String.format(java.util.Locale.US, "%.1f", progressList.map { it.masteryScore }.average()) else "0.0"
+    val avgMastery = if (progressList.isNotEmpty()) String.format(Locale.US, "%.0f", progressList.map { it.masteryScore }.average()) else "0"
 
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            SectionHeader("Learning Analytics", "Heuristic indicators — NOT rank or selection guarantees")
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricTile("Concepts Read", "$readCount / ${concepts.size}", Modifier.weight(1f))
-                MetricTile("Question Pool", "${questions.size}", Modifier.weight(1f))
-            }
-        }
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.md)) {
+        item { SectionHeader("Preparation Progress", "Based strictly on your real offline attempts") }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MetricTile("Unseen Accuracy", unseenAcc, Modifier.weight(1f))
@@ -226,27 +289,42 @@ fun AnalyticsScreen(
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricTile("Avg Mastery Est.", "$avgMastery / 100", Modifier.weight(1f))
-                MetricTile("Mock Tests Done", "${testResults.size}", Modifier.weight(1f))
+                MetricTile("Avg Mastery Est.", "$avgMastery/100", Modifier.weight(1f))
+                MetricTile("Timed Exams", "${testResults.size}", Modifier.weight(1f))
             }
+        }
+        if (subjects.isNotEmpty()) {
+            item { SectionHeader("By Subject") }
+            items(subjects, key = { it.subjectId }) { sub ->
+                val sc = concepts.filter { it.subjectId == sub.subjectId }
+                val done = sc.count { pMap[it.conceptId]?.isRead == true }
+                Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                    Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(sub.nameEn, style = MaterialTheme.typography.titleMedium)
+                            Text("$done / ${sc.size}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        }
+                        CompactProgressBar(if (sc.isNotEmpty()) done.toFloat() / sc.size else 0f)
+                    }
+                }
+            }
+        }
+        item {
+            GentleDraftNotice("Mastery scores are local learning heuristics across ${questions.size} offline questions — never guaranteed exam predictions.")
         }
     }
 }
 
 @Composable
 fun PackManagerScreen(packs: List<InstalledPackEntity>) {
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { SectionHeader("Installed Content Packs", "Supports 1 GB+ optional modular packs (data only)") }
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
+        item { SectionHeader("Content Downloads", "Offline data packs installed on this device") }
         items(packs, key = { it.packId }) { p ->
-            ElevatedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface, border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))) {
+                Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(p.title, style = MaterialTheme.typography.titleMedium)
-                    Text("Version: ${p.version} • ${p.conceptCount} concepts • ${p.questionCount} questions", style = MaterialTheme.typography.bodyMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StatusPill(p.approvalStatus, containerColor = AbhyasWarningBg, contentColor = AbhyasWarningText)
-                        StatusPill(p.signatureStatus)
-                    }
-                    Text("SHA-256: ${p.sha256.take(16)}...", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${p.conceptCount} concepts · ${p.questionCount} questions · v${p.version}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    StatusPill(p.approvalStatus, containerColor = AbhyasWarningBg, contentColor = AbhyasWarningText)
                 }
             }
         }
@@ -260,28 +338,22 @@ fun UpdateCentreScreen(
     onCheckContent: () -> Unit,
     onCheckApp: () -> Unit
 ) {
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { SectionHeader("A. Content OTA Updates (Data Only)", "Strictly separated from app binary updates") }
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.md)) {
         item {
-            ElevatedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Installed packs: ${packs.size}")
-                    Text(
-                        if (hasTrustedKey) "Signature verifier: Pinned ECDSA key active" else "Signature verifier: FAIL-CLOSED (no remote key provisioned yet)",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (hasTrustedKey) AbhyasSuccess else AbhyasWarningText
-                    )
-                    Button(onClick = onCheckContent) { Text("Check Content Manifest") }
+            Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Content Packs (Data Only)", style = MaterialTheme.typography.titleMedium)
+                    Text("${packs.size} pack installed · ${if (hasTrustedKey) "Signature verification active" else "Remote OTA disabled until signing key is set"}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Button(onClick = onCheckContent, modifier = Modifier.heightIn(min = 48.dp)) { Text("Check content updates") }
                 }
             }
         }
-        item { SectionHeader("B. App Binary Updates", "Play In-App Updates (future) or Sideload Package Installer handoff") }
         item {
-            OutlinedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Installed app version: 0.1.0-alpha (code 1)")
-                    Text("Never silently replaces app; never executes downloaded DEX/JAR/scripts.", style = MaterialTheme.typography.labelMedium)
-                    OutlinedButton(onClick = onCheckApp) { Text("Check App Release") }
+            Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("App Version", style = MaterialTheme.typography.titleMedium)
+                    Text("v0.1.0-alpha (build 1) · Separate from content packs", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedButton(onClick = onCheckApp, modifier = Modifier.heightIn(min = 48.dp)) { Text("Check app updates") }
                 }
             }
         }
@@ -291,15 +363,22 @@ fun UpdateCentreScreen(
 @Composable
 fun BookmarksScreen(bookmarks: List<BookmarkEntity>, concepts: List<ConceptEntity>, onOpenConcept: (String) -> Unit) {
     val cMap = remember(concepts) { concepts.associateBy { it.conceptId } }
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.xs)) {
         if (bookmarks.isEmpty()) {
-            item { EmptyStateCard("No bookmarks yet", "Bookmark concepts or questions while studying for quick access.") }
+            item { GuidedEmptyState("No bookmarks yet", "Save any concept or question to revisit it quickly from here.", Icons.Outlined.BookmarkBorder) }
         } else {
             items(bookmarks, key = { it.bookmarkId }) { b ->
-                OutlinedCard(Modifier.fillMaxWidth().clickable(enabled = b.targetType == "CONCEPT") { onOpenConcept(b.targetId) }) {
-                    Column(Modifier.padding(12.dp)) {
-                        StatusPill(b.targetType)
-                        Text(cMap[b.targetId]?.titleEn ?: b.targetId, style = MaterialTheme.typography.titleMedium)
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clickable(enabled = b.targetType == "CONCEPT") { onOpenConcept(b.targetId) },
+                    shape = RoundedCornerShape(AbhyasRadius.card),
+                    color = MaterialTheme.colorScheme.surface
+                ) {
+                    Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(cMap[b.targetId]?.titleEn ?: b.targetId, style = MaterialTheme.typography.titleMedium)
+                            Text(b.targetType.lowercase().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (b.targetType == "CONCEPT") Icon(Icons.Outlined.ChevronRight, null)
                     }
                 }
             }
@@ -310,18 +389,18 @@ fun BookmarksScreen(bookmarks: List<BookmarkEntity>, concepts: List<ConceptEntit
 @Composable
 fun NotesScreen(notes: List<NoteEntity>, concepts: List<ConceptEntity>, onDelete: (String) -> Unit) {
     val cMap = remember(concepts) { concepts.associateBy { it.conceptId } }
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.xs)) {
         if (notes.isEmpty()) {
-            item { EmptyStateCard("No personal notes yet", "Open any concept to write offline notes stored strictly on your device.") }
+            item { GuidedEmptyState("No personal notes yet", "Write notes inside any concept to keep your own offline summary.", Icons.Outlined.EditNote) }
         } else {
             items(notes, key = { it.noteId }) { n ->
-                OutlinedCard(Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                    Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(cMap[n.conceptId]?.titleEn ?: n.conceptId, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            Text(cMap[n.conceptId]?.titleEn ?: "Concept", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             Text(n.body, style = MaterialTheme.typography.bodyMedium)
                         }
-                        IconButton(onClick = { onDelete(n.noteId) }) { Icon(Icons.Outlined.Delete, contentDescription = "Delete note") }
+                        IconButton(onClick = { onDelete(n.noteId) }) { Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete note") }
                     }
                 }
             }
@@ -331,65 +410,78 @@ fun NotesScreen(notes: List<NoteEntity>, concepts: List<ConceptEntity>, onDelete
 
 @Composable
 fun HistoryScreen(attempts: List<AttemptEntity>, testResults: List<TestResultEntity>) {
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { SectionHeader("Test History (${testResults.size})") }
-        items(testResults, key = { it.sessionId }) { r ->
-            OutlinedCard(Modifier.fillMaxWidth()) {
-                Text("Score ${r.score}/${r.maxMarks} • Accuracy ${r.accuracyPct}%", Modifier.padding(12.dp))
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.xs)) {
+        item { SectionHeader("Timed exams (${testResults.size})") }
+        if (testResults.isEmpty()) {
+            item { Text("No completed timed exams yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        } else {
+            items(testResults, key = { it.sessionId }) { r ->
+                Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                    Row(Modifier.padding(14.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Score ${r.score} / ${r.maxMarks}", style = MaterialTheme.typography.titleMedium)
+                        StatusPill("${r.accuracyPct}% acc")
+                    }
+                }
             }
         }
-        item { SectionHeader("Recent Attempts (${attempts.size} total, append-only)") }
+        item { SectionHeader("Recent practice (${attempts.size} total)") }
         items(attempts.take(30), key = { it.attemptId }) { a ->
-            OutlinedCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("${a.questionId} (${a.mode})", style = MaterialTheme.typography.bodyMedium)
-                    StatusPill(if (a.isCorrect) "Correct" else "Wrong")
+            Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                Row(Modifier.padding(12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(a.questionId, style = MaterialTheme.typography.bodyMedium)
+                    StatusPill(
+                        if (a.isCorrect) "Correct" else "Wrong",
+                        containerColor = if (a.isCorrect) AbhyasSuccessBg else AbhyasErrorBg,
+                        contentColor = if (a.isCorrect) AbhyasSuccess else AbhyasError
+                    )
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DisputeScreen(
+    prefillTargetId: String,
     disputes: List<ContentDisputeEntity>,
     onSubmit: (DisputeIssueType, String, String) -> Unit
 ) {
-    var targetId by remember { mutableStateOf("") }
+    var targetId by remember(prefillTargetId) { mutableStateOf(prefillTargetId) }
     var desc by remember { mutableStateOf("") }
     var issue by remember { mutableStateOf(DisputeIssueType.WRONG_ANSWER) }
 
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { SectionHeader("Report Content Issue", "Stored offline in your local dispute queue") }
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
+        item { SectionHeader("Report an issue", "Saved offline so nothing is lost without internet") }
+        item { OutlinedTextField(value = targetId, onValueChange = { targetId = it }, label = { Text("Item ID (optional)") }, modifier = Modifier.fillMaxWidth()) }
         item {
-            OutlinedTextField(value = targetId, onValueChange = { targetId = it }, label = { Text("Question / Concept ID") }, modifier = Modifier.fillMaxWidth())
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(DisputeIssueType.WRONG_ANSWER, DisputeIssueType.AMBIGUOUS_QUESTION, DisputeIssueType.TYPO).forEach { t ->
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(DisputeIssueType.WRONG_ANSWER, DisputeIssueType.AMBIGUOUS_QUESTION, DisputeIssueType.WRONG_EXPLANATION, DisputeIssueType.TYPO).forEach { t ->
                     FilterChip(selected = issue == t, onClick = { issue = t }, label = { Text(t.label) })
                 }
             }
         }
+        item { OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("What looks wrong?") }, modifier = Modifier.fillMaxWidth(), minLines = 3) }
         item {
-            OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("Describe the issue") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+            Button(
+                onClick = {
+                    if (desc.isNotBlank()) {
+                        onSubmit(issue, targetId.ifBlank { "general" }, desc)
+                        targetId = ""
+                        desc = ""
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            ) { Text("Save report offline") }
         }
-        item {
-            Button(onClick = {
-                if (desc.isNotBlank()) {
-                    onSubmit(issue, targetId.ifBlank { "general" }, desc)
-                    targetId = ""
-                    desc = ""
-                }
-            }, modifier = Modifier.fillMaxWidth()) { Text("Queue Issue Offline") }
-        }
-        item { SectionHeader("Queued Reports (${disputes.size})") }
-        items(disputes, key = { it.disputeId }) { d ->
-            OutlinedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp)) {
-                    Text("${d.issueType} • ${d.targetId}", fontWeight = FontWeight.SemiBold)
-                    Text(d.description, style = MaterialTheme.typography.bodyMedium)
-                    StatusPill(d.status)
+        if (disputes.isNotEmpty()) {
+            item { SectionHeader("Saved reports (${disputes.size})") }
+            items(disputes, key = { it.disputeId }) { d ->
+                Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(d.issueType.replace("_", " "), fontWeight = FontWeight.SemiBold)
+                        Text(d.description, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }
@@ -402,44 +494,40 @@ fun BackupScreen(repo: StudyRepository, onMessage: (String) -> Unit) {
     var jsonText by remember { mutableStateOf("") }
     var preview by remember { mutableStateOf<String?>(null) }
 
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { SectionHeader("Local Backup & Restore", "Account-free SHA-256 verified JSON export") }
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
+        item { SectionHeader("Backup & Restore", "Keep your progress safe with no account needed") }
         item {
             Button(onClick = {
                 scope.launch {
                     when (val res = repo.exportBackupJson()) {
                         is AppResult.Success -> {
                             jsonText = res.data
-                            preview = "Exported ${res.data.length} bytes with SHA-256 envelope."
-                            onMessage("Backup generated safely")
+                            preview = "Backup created (${res.data.length} bytes, verified checksum)."
+                            onMessage("Backup ready")
                         }
                         is AppResult.Failure -> onMessage(res.error.message)
                     }
                 }
-            }, modifier = Modifier.fillMaxWidth()) { Text("Generate Backup JSON") }
+            }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Create backup") }
         }
-        item {
-            OutlinedTextField(value = jsonText, onValueChange = { jsonText = it }, label = { Text("Backup JSON Envelope") }, modifier = Modifier.fillMaxWidth(), minLines = 6)
-        }
-        if (preview != null) {
-            item { Text(preview!!, style = MaterialTheme.typography.bodyMedium, color = AbhyasSuccess) }
-        }
+        item { OutlinedTextField(value = jsonText, onValueChange = { jsonText = it }, label = { Text("Backup data (JSON)") }, modifier = Modifier.fillMaxWidth(), minLines = 5) }
+        preview?.let { item { Text(it, style = MaterialTheme.typography.bodyMedium, color = AbhyasSuccess) } }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
                     when (val v = repo.validateBackupJson(jsonText)) {
-                        is AppResult.Success -> preview = "Valid backup: ${v.data.payload.attemptCount} attempts, ${v.data.payload.noteCount} notes, ${v.data.payload.bookmarkCount} bookmarks."
-                        is AppResult.Failure -> preview = "REJECTED: ${v.error.message}"
+                        is AppResult.Success -> preview = "Valid: ${v.data.payload.attemptCount} attempts, ${v.data.payload.noteCount} notes."
+                        is AppResult.Failure -> preview = "Invalid file: ${v.error.message}"
                     }
-                }, modifier = Modifier.weight(1f)) { Text("Validate") }
+                }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Check") }
                 Button(onClick = {
                     scope.launch {
                         when (val r = repo.restoreBackupJson(jsonText)) {
-                            is AppResult.Success -> onMessage("Restored safely (merged by ID)")
+                            is AppResult.Success -> onMessage("Restored safely")
                             is AppResult.Failure -> onMessage(r.error.message)
                         }
                     }
-                }, modifier = Modifier.weight(1f)) { Text("Restore") }
+                }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Restore") }
             }
         }
     }
@@ -453,12 +541,13 @@ fun SettingsScreen(
     onWifiOnly: (Boolean) -> Unit,
     onTextScale: (Int) -> Unit,
     onQuizSize: (Int) -> Unit,
+    onDailyMinutes: (Int) -> Unit,
     onClearData: () -> Unit
 ) {
     var confirmClear by remember { mutableStateOf(false) }
 
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { SectionHeader("Language", "Switch anytime without losing progress") }
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.md)) {
+        item { SectionHeader("Language") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(LanguageCode.EN, LanguageCode.HI, LanguageCode.HINGLISH).forEach { code ->
@@ -466,30 +555,37 @@ fun SettingsScreen(
                 }
             }
         }
+        item { SectionHeader("Daily Study Time") }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Dark Theme")
-                Switch(checked = prefs.darkMode, onCheckedChange = onDarkMode)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(15, 30, 45, 60).forEach { m ->
+                    FilterChip(selected = prefs.dailyStudyMinutes == m, onClick = { onDailyMinutes(m) }, label = { Text("${m}m") })
+                }
             }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Wi-Fi Only Downloads")
-                Switch(checked = prefs.wifiOnlyDownloads, onCheckedChange = onWifiOnly)
+            Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.xs)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("Dark theme", style = MaterialTheme.typography.bodyLarge)
+                        Switch(checked = prefs.darkMode, onCheckedChange = onDarkMode)
+                    }
+                    HorizontalDivider(thickness = 0.5.dp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("Download on Wi-Fi only", style = MaterialTheme.typography.bodyLarge)
+                        Switch(checked = prefs.wifiOnlyDownloads, onCheckedChange = onWifiOnly)
+                    }
+                    HorizontalDivider(thickness = 0.5.dp)
+                    Text("Reading text size: ${prefs.readingTextScalePct}%", style = MaterialTheme.typography.bodyMedium)
+                    Slider(value = prefs.readingTextScalePct.toFloat(), onValueChange = { onTextScale(it.toInt()) }, valueRange = 85f..140f)
+                    Text("Quick-check quiz size: ${prefs.microQuizSize} questions", style = MaterialTheme.typography.bodyMedium)
+                    Slider(value = prefs.microQuizSize.toFloat(), onValueChange = { onQuizSize(it.toInt()) }, valueRange = 3f..5f, steps = 1)
+                }
             }
         }
         item {
-            Text("Reading Text Scale: ${prefs.readingTextScalePct}%")
-            Slider(value = prefs.readingTextScalePct.toFloat(), onValueChange = { onTextScale(it.toInt()) }, valueRange = 85f..140f)
-        }
-        item {
-            Text("Micro-Quiz Size: ${prefs.microQuizSize} questions")
-            Slider(value = prefs.microQuizSize.toFloat(), onValueChange = { onQuizSize(it.toInt()) }, valueRange = 3f..5f, steps = 1)
-        }
-        item {
-            HorizontalDivider()
-            OutlinedButton(onClick = { confirmClear = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("Delete All Local Student Data", color = AbhyasError)
+            OutlinedButton(onClick = { confirmClear = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text("Clear all local progress", color = AbhyasError)
             }
         }
     }
@@ -497,14 +593,10 @@ fun SettingsScreen(
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Delete all local progress?") },
-            text = { Text("This clears attempts, notes, bookmarks, mistakes, and revision history. Export a backup first if needed.") },
-            confirmButton = {
-                TextButton(onClick = { onClearData(); confirmClear = false }) { Text("Delete", color = AbhyasError) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text("Cancel") }
-            }
+            title = { Text("Clear all local progress?") },
+            text = { Text("This deletes attempts, notes, bookmarks, and revision history. Consider making a backup first.") },
+            confirmButton = { TextButton(onClick = { onClearData(); confirmClear = false }) { Text("Clear", color = AbhyasError) } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } }
         )
     }
 }

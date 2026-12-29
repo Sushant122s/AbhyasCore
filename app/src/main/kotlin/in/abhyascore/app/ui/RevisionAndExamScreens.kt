@@ -1,14 +1,21 @@
 package `in`.abhyascore.app.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import `in`.abhyascore.app.data.QuestionWithOptions
@@ -19,6 +26,7 @@ import `in`.abhyascore.core.database.entities.*
 import `in`.abhyascore.core.designsystem.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 @Composable
 fun RevisionCentreScreen(
@@ -34,66 +42,113 @@ fun RevisionCentreScreen(
     val scope = rememberCoroutineScope()
     val conceptMap = remember(concepts) { concepts.associateBy { it.conceptId } }
     val now = System.currentTimeMillis()
-    val due = schedules.filter { it.dueAt <= now }
+    val due = remember(schedules, now) { schedules.filter { it.dueAt <= now }.sortedBy { it.dueAt } }
+    val upcoming = remember(schedules, now) { schedules.filter { it.dueAt > now }.sortedBy { it.dueAt } }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { SectionHeader("Spaced Revision Centre", "Adaptive Day 1 → 3 → 7 → 14 → 30 heuristic") }
-        item { DraftContentBanner(strings.draftBanner) }
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.md)) {
+        item { SectionHeader(strings.navRevise, "Short recall sessions beat rereading") }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onOpenVault, modifier = Modifier.weight(1f)) { Text("Flashcards & Formulas") }
-                OutlinedButton(onClick = onOpenMistakes, modifier = Modifier.weight(1f)) { Text("Mistakes") }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AbhyasSpacing.xs)) {
+                FilledTonalButton(onClick = onOpenVault, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Flashcards") }
+                OutlinedButton(onClick = onOpenMistakes, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Mistakes") }
             }
         }
-        item { MetricTile("Due Now", "${due.size} / ${schedules.size} tracked", Modifier.fillMaxWidth()) }
         if (schedules.isEmpty()) {
             item {
-                EmptyStateCard(
-                    title = "Your revision queue is empty",
-                    body = "Complete a concept in Learn to automatically add it to your spaced Day 1/3/7/14/30 revision queue."
+                GuidedEmptyState(
+                    title = "Nothing scheduled yet",
+                    body = "Finish a concept in Learn and it will automatically appear here when it's time to refresh your memory.",
+                    icon = Icons.Outlined.Replay
                 )
             }
         } else {
-            items(schedules, key = { it.scheduleId }) { sch ->
-                val title = conceptMap[sch.conceptId]?.titleEn ?: sch.conceptId
-                val isDue = sch.dueAt <= now
-                OutlinedCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).clickable { onOpenConcept(sch.conceptId) })
-                            StatusPill(if (isDue) "DUE" else "In ${sch.intervalDays}d")
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Button(onClick = {
-                                scope.launch {
-                                    repo.recordRevisionReview(sch, RecallRating.REMEMBERED)
-                                    onMessage("Scheduled further ahead")
-                                }
-                            }, modifier = Modifier.weight(1f)) { Text("Got It") }
-                            FilledTonalButton(onClick = {
-                                scope.launch {
-                                    repo.recordRevisionReview(sch, RecallRating.PARTIALLY_REMEMBERED)
-                                    onMessage("Holding current interval")
-                                }
-                            }, modifier = Modifier.weight(1f)) { Text("Partial") }
-                            OutlinedButton(onClick = {
-                                scope.launch {
-                                    repo.recordRevisionReview(sch, RecallRating.FORGOTTEN)
-                                    onMessage("Reset to Day 1")
-                                }
-                            }, modifier = Modifier.weight(1f)) { Text("Forgot") }
+            item { SectionHeader("Due today (${due.size})") }
+            if (due.isEmpty()) {
+                item {
+                    Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = AbhyasSuccessBg) {
+                        Row(Modifier.padding(AbhyasSpacing.md).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Outlined.CheckCircle, null, tint = AbhyasSuccess)
+                            Text("You're all caught up for today!", style = MaterialTheme.typography.titleMedium, color = AbhyasSuccess)
                         }
                     }
                 }
+            } else {
+                items(due, key = { it.scheduleId }) { sch ->
+                    RevisionItemCard(
+                        title = conceptMap[sch.conceptId]?.titleEn ?: "Concept",
+                        badgeText = "Due now",
+                        isDue = true,
+                        onOpen = { onOpenConcept(sch.conceptId) },
+                        onRate = { rating ->
+                            scope.launch {
+                                repo.recordRevisionReview(sch, rating)
+                                onMessage(
+                                    when (rating) {
+                                        RecallRating.REMEMBERED -> "Great — scheduled further out"
+                                        RecallRating.PARTIALLY_REMEMBERED -> "Kept on current cycle"
+                                        RecallRating.FORGOTTEN -> "Reset for tomorrow"
+                                    }
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+            if (upcoming.isNotEmpty()) {
+                item { SectionHeader("Upcoming (${upcoming.size})") }
+                items(upcoming.take(8), key = { it.scheduleId }) { sch ->
+                    RevisionItemCard(
+                        title = conceptMap[sch.conceptId]?.titleEn ?: "Concept",
+                        badgeText = "In ${sch.intervalDays}d",
+                        isDue = false,
+                        onOpen = { onOpenConcept(sch.conceptId) },
+                        onRate = { rating ->
+                            scope.launch {
+                                repo.recordRevisionReview(sch, rating)
+                                onMessage("Revision schedule updated")
+                            }
+                        }
+                    )
+                }
+            }
+        }
+        item { GentleDraftNotice(strings.draftBanner) }
+    }
+}
+
+@Composable
+private fun RevisionItemCard(
+    title: String,
+    badgeText: String,
+    isDue: Boolean,
+    onOpen: () -> Unit,
+    onRate: (RecallRating) -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(AbhyasRadius.card),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(0.5.dp, if (isDue) AbhyasWarningBorder.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+    ) {
+        Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.xs)) {
+            Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                StatusPill(
+                    badgeText,
+                    containerColor = if (isDue) AbhyasWarningBg else MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = if (isDue) AbhyasWarningText else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(onClick = { onRate(RecallRating.REMEMBERED) }, modifier = Modifier.weight(1f).heightIn(min = 44.dp)) { Text("Got it") }
+                FilledTonalButton(onClick = { onRate(RecallRating.PARTIALLY_REMEMBERED) }, modifier = Modifier.weight(1f).heightIn(min = 44.dp)) { Text("Partial") }
+                OutlinedButton(onClick = { onRate(RecallRating.FORGOTTEN) }, modifier = Modifier.weight(1f).heightIn(min = 44.dp)) { Text("Forgot") }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VaultScreen(cards: List<RevisionCardEntity>, concepts: List<ConceptEntity>) {
     var revealed by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -103,35 +158,35 @@ fun VaultScreen(cards: List<RevisionCardEntity>, concepts: List<ConceptEntity>) 
     }
     val conceptMap = remember(concepts) { concepts.associateBy { it.conceptId } }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("ALL", "FLASHCARD", "FORMULA", "EXCEPTION", "TRAP").forEach { tag ->
-                    FilterChip(selected = filter == tag, onClick = { filter = tag }, label = { Text(tag) })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("ALL" to "All", "FLASHCARD" to "Flashcards", "FORMULA" to "Formulas", "EXCEPTION" to "Exceptions", "TRAP" to "Traps").forEach { (key, lbl) ->
+                    FilterChip(selected = filter == key, onClick = { filter = key }, label = { Text(lbl) })
                 }
             }
         }
         items(shown, key = { it.cardId }) { card ->
             val open = card.cardId in revealed
-            ElevatedCard(
+            Surface(
                 modifier = Modifier.fillMaxWidth().clickable {
                     revealed = if (open) revealed - card.cardId else revealed + card.cardId
-                }
+                },
+                shape = RoundedCornerShape(AbhyasRadius.card),
+                color = if (open) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
             ) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        StatusPill(card.cardType)
-                        Text(conceptMap[card.conceptId]?.titleEn ?: "", style = MaterialTheme.typography.labelMedium)
+                        StatusPill(card.cardType.lowercase().replaceFirstChar { it.uppercase() })
+                        Text(conceptMap[card.conceptId]?.titleEn ?: "", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(card.prompt, style = MaterialTheme.typography.titleMedium)
                     if (open) {
-                        HorizontalDivider()
-                        Text(card.answer, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                        HorizontalDivider(thickness = 0.5.dp)
+                        Text(card.answer, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     } else {
-                        Text("Tap to reveal answer", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Tap to reveal answer", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -142,24 +197,25 @@ fun VaultScreen(cards: List<RevisionCardEntity>, concepts: List<ConceptEntity>) 
 @Composable
 fun MistakesScreen(mistakes: List<MistakeEntity>, onReplay: () -> Unit) {
     val grouped = remember(mistakes) { mistakes.groupBy { it.category } }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { SectionHeader("Mistake Diagnosis", "${mistakes.size} recorded mistakes") }
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
+        item { SectionHeader("Mistake Review", "Spot patterns in why answers slipped") }
         if (mistakes.isEmpty()) {
             item {
-                EmptyStateCard(
-                    title = "No mistakes recorded yet",
-                    body = "Once you attempt practice questions, incorrect answers are diagnosed into 12 explainable categories here."
+                GuidedEmptyState(
+                    title = "No mistakes logged yet",
+                    body = "When you practise questions, any wrong answers are grouped here with clear next steps."
                 )
             }
         } else {
-            item { Button(onClick = onReplay, modifier = Modifier.fillMaxWidth()) { Text("Replay Incorrect Questions") } }
+            item { Button(onClick = onReplay, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Re-try missed questions") } }
             items(grouped.entries.toList()) { (cat, list) ->
-                OutlinedCard(Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(cat.replace("_", " "), style = MaterialTheme.typography.titleMedium)
+                Surface(
+                    shape = RoundedCornerShape(AbhyasRadius.card),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                ) {
+                    Row(Modifier.padding(AbhyasSpacing.md).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(cat.replace("_", " ").lowercase().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleMedium)
                         StatusPill("${list.size}")
                     }
                 }
@@ -178,25 +234,28 @@ fun WeaknessScreen(
     val weak = remember(progressList) { progressList.filter { it.masteryScore < 65.0 }.sortedBy { it.masteryScore } }
     val cMap = remember(concepts) { concepts.associateBy { it.conceptId } }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item { SectionHeader("Weakness Dashboard", "Heuristic estimates — not exam pass probabilities") }
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
+        item { SectionHeader("Weak Concepts", "Estimated from your local attempts — not an exam prediction") }
         if (weak.isEmpty()) {
             item {
-                EmptyStateCard(
-                    title = "No weak concepts detected yet",
-                    body = "Complete practice questions across different concepts to populate explainable weakness tracking."
+                GuidedEmptyState(
+                    title = "No weak areas spotted yet",
+                    body = "Practise a few questions across chapters and concepts needing attention will appear here."
                 )
             }
         } else {
-            item { Button(onClick = onPracticeWeak, modifier = Modifier.fillMaxWidth()) { Text("Practise Weak Concepts") } }
+            item { Button(onClick = onPracticeWeak, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Practise weak areas") } }
             items(weak, key = { it.conceptId }) { p ->
-                ElevatedCard(Modifier.fillMaxWidth().clickable { onOpenConcept(p.conceptId) }) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(cMap[p.conceptId]?.titleEn ?: p.conceptId, style = MaterialTheme.typography.titleMedium)
-                        Text("Mastery estimate: ${p.masteryScore}/100 (${p.masteryLevel}) • Unseen: ${p.unseenAccuracyPct}%", style = MaterialTheme.typography.bodyMedium)
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clickable { onOpenConcept(p.conceptId) },
+                    shape = RoundedCornerShape(AbhyasRadius.card),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                ) {
+                    Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(cMap[p.conceptId]?.titleEn ?: "Concept", style = MaterialTheme.typography.titleMedium)
+                        CompactProgressBar((p.masteryScore / 100.0).toFloat(), fillColor = AbhyasWarningBorder)
+                        Text("Estimate: ${p.masteryScore.toInt()}/100 · Unseen accuracy: ${p.unseenAccuracyPct.toInt()}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -209,6 +268,7 @@ fun MockSimulatorScreen(
     exam: ExamEntity?,
     repo: StudyRepository,
     onExit: () -> Unit,
+    onReviewMistakes: () -> Unit,
     onMessage: (String) -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -216,16 +276,17 @@ fun MockSimulatorScreen(
     var questions by remember { mutableStateOf<List<QuestionWithOptions>>(emptyList()) }
     var answers by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var flags by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var index by remember { mutableStateOf(0) }
-    var remainingSec by remember { mutableStateOf(0L) }
+    var index by remember { mutableIntStateOf(0) }
+    var remainingSec by remember { mutableLongStateOf(0L) }
     var result by remember { mutableStateOf<TestResultEntity?>(null) }
     var emptyReason by remember { mutableStateOf<String?>(null) }
+    var showSubmitConfirm by remember { mutableStateOf(false) }
 
     LaunchedEffect(exam?.examId) {
         val eid = exam?.examId ?: "ssc_cgl_t1"
         val pair = repo.createOrResumeMockSession(eid, "SECTIONAL_PRACTICE", 15)
         if (pair == null) {
-            emptyReason = "No questions available yet for ${exam?.officialName ?: eid}. Switch to SSC CGL Tier-I draft demo pack."
+            emptyReason = "No questions are available yet for ${exam?.officialName ?: eid}. Switch to SSC CGL Tier-I draft demo pack."
         } else {
             session = pair.first
             questions = pair.second
@@ -249,15 +310,15 @@ fun MockSimulatorScreen(
 
     if (emptyReason != null) {
         Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
-            EmptyStateCard("Exam Simulator Unavailable", emptyReason!!, "Back", onExit)
+            GuidedEmptyState("Timed Exam Unavailable", emptyReason!!, actionLabel = "Go Back", onAction = onExit)
         }
         return
     }
 
     val res = result
     if (res != null) {
-        LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { SectionHeader("Test Result Analysis", res.analysisJson) }
+        AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.md)) {
+            item { SectionHeader("Exam Summary", res.analysisJson) }
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     MetricTile("Score", "${res.score} / ${res.maxMarks}", Modifier.weight(1f))
@@ -272,17 +333,19 @@ fun MockSimulatorScreen(
                 }
             }
             item {
-                Button(onClick = onExit, modifier = Modifier.fillMaxWidth()) { Text("Done") }
+                Button(onClick = onReviewMistakes, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Review wrong answers") }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Done") }
             }
         }
         return
     }
 
-    val s = session
-    if (s == null || questions.isEmpty()) {
+    val s = session ?: run {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
+    if (questions.isEmpty()) return
 
     val qwo = questions[index]
     val selected = answers[qwo.question.questionId]
@@ -290,25 +353,54 @@ fun MockSimulatorScreen(
     val mins = remainingSec / 60
     val secs = remainingSec % 60
 
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("${exam?.formatType ?: "CBT"} • Q ${index + 1}/${questions.size}", style = MaterialTheme.typography.titleMedium)
-                StatusPill(String.format(java.util.Locale.US, "%02d:%02d", mins, secs))
+                Text("Q ${index + 1} of ${questions.size}", style = MaterialTheme.typography.titleMedium)
+                StatusPill(String.format(Locale.US, "%02d:%02d", mins, secs), containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.primary)
             }
-            Text("Progress persists transactionally on every tap.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+            Spacer(Modifier.height(6.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                itemsIndexed(questions) { i, itemQ ->
+                    val ans = answers[itemQ.question.questionId] != null
+                    val fl = itemQ.question.questionId in flags
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(
+                                when {
+                                    i == index -> MaterialTheme.colorScheme.primary
+                                    fl -> AbhyasWarningBg
+                                    ans -> AbhyasSuccessBg
+                                    else -> MaterialTheme.colorScheme.surfaceVariant
+                                }
+                            )
+                            .clickable { index = i },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "${i + 1}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (i == index) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
         }
-        item { Text(qwo.question.bodyEn, style = MaterialTheme.typography.bodyLarge) }
+        item { Text(qwo.question.bodyEn, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
         items(qwo.options, key = { it.optionId }) { opt ->
             val isSel = selected == opt.optionId
-            OutlinedCard(
+            Surface(
                 modifier = Modifier.fillMaxWidth().clickable {
                     answers = answers + (qwo.question.questionId to opt.optionId)
                     scope.launch { repo.persistMockSelection(s, qwo.question.questionId, opt.optionId, flagged, remainingSec) }
                 },
-                border = if (isSel) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                shape = RoundedCornerShape(AbhyasRadius.small),
+                color = if (isSel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                border = if (isSel) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Text("${opt.optionId}. ${opt.textEn}", Modifier.padding(12.dp), fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal)
+                Text("${opt.optionId}. ${opt.textEn}", Modifier.padding(14.dp), style = MaterialTheme.typography.bodyLarge)
             }
         }
         item {
@@ -317,21 +409,34 @@ fun MockSimulatorScreen(
                     val newFlag = !flagged
                     flags = if (newFlag) flags + qwo.question.questionId else flags - qwo.question.questionId
                     scope.launch { repo.persistMockSelection(s, qwo.question.questionId, selected, newFlag, remainingSec) }
-                }) { Text(if (flagged) "Unflag" else "Mark Review") }
-                OutlinedButton(onClick = { if (index > 0) index-- }, enabled = index > 0) { Text("Prev") }
-                Button(onClick = { if (index < questions.lastIndex) index++ }, modifier = Modifier.weight(1f), enabled = index < questions.lastIndex) { Text("Next") }
+                }, modifier = Modifier.heightIn(min = 48.dp)) { Text(if (flagged) "Unflag" else "Flag") }
+                OutlinedButton(onClick = { if (index > 0) index-- }, enabled = index > 0, modifier = Modifier.heightIn(min = 48.dp)) { Text("Prev") }
+                Button(onClick = { if (index < questions.lastIndex) index++ }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), enabled = index < questions.lastIndex) { Text("Next") }
             }
         }
         item {
-            FilledTonalButton(
-                onClick = {
+            FilledTonalButton(onClick = { showSubmitConfirm = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text("Submit Exam (${answers.size}/${questions.size} answered)")
+            }
+            Text("Answers save automatically on every tap.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+
+    if (showSubmitConfirm) {
+        AlertDialog(
+            onDismissRequest = { showSubmitConfirm = false },
+            title = { Text("Submit exam now?") },
+            text = { Text("You answered ${answers.size} of ${questions.size} questions. Unanswered items carry zero penalty.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showSubmitConfirm = false
                     scope.launch {
                         result = repo.submitMockSession(s.copy(remainingSeconds = remainingSec))
-                        onMessage("Mock test submitted safely")
+                        onMessage("Exam submitted safely")
                     }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Submit Test (${answers.size}/${questions.size} answered)") }
-        }
+                }) { Text("Submit") }
+            },
+            dismissButton = { TextButton(onClick = { showSubmitConfirm = false }) { Text("Keep going") } }
+        )
     }
 }

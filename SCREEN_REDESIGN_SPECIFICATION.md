@@ -1,0 +1,22 @@
+# Screen Redesign Specification — AbhyasCore v2
+
+**Date:** 2026-12-29
+
+| Screen | Purpose & Priority Layout | Key UX Upgrade vs v1 |
+| :--- | :--- | :--- |
+| **Onboarding** | 2-step calm setup: Welcome/Language + Target Exam & Daily Study Time (`15/30/45/60 min`). | Removes walls of text; sets real daily study target right away. |
+| **Home** | 1. Greeting + Exam pill + Search icon. 2. Today's Study Target progress (`X / Y min`). 3. Prominent **Continue Learning** hero card. 4. **Today's Study Plan** (max 3 adaptive tasks with reasons). 5. **Due Revision** reminder (only when due > 0 or concise clear status). 6. One concise Preparation Progress card. 7. Optional Recommended Next Activity. 8. Gentle draft footnote. | Replaces cluttered metric/button wall with calm daily focus. |
+| **Learn Hub** | Exam switcher pill + Subject Cards (Quant, Polity, or honest empty state for exams without packs yet) showing chapters, concepts, progress bar, est. total time, Resume action. | Replaces flat 24-concept dump. |
+| **Subject Detail** | Subject summary + progress + Chapter list (each showing chapter title, completion `X/Y`, est. minutes, difficulty label, quick practice shortcut). | Clear textbook-like structure. |
+| **Chapter Detail** | Chapter overview + ordered Concept list (clean completed check / in-progress dot / untouched circle, est. min, prerequisite hint) + "Practise this chapter" button. | Shows progression & lets learner jump directly to chapter practice. |
+| **Concept Detail** | Clean reading column: Objective → Core Explanation → Example/Analogy → Visual Diagram → Key Facts & Formula → Common Mistake/Trap → Quick Check (3–5 Q micro-quiz) → **Adaptive Feedback actions** (`Confusing`, `Simpler`, `More examples`, `Too hard`, `Too easy`, `Report error`) → Personal Notes → Next Concept button. | Removes loud boxed borders; adds learner feedback & calm reading pace. |
+| **Practice Hub** | 6 student-intent cards: (1) Learn through questions, (2) Practise a chapter, (3) Improve weak areas, (4) Review incorrect answers, (5) Attempt mixed questions, (6) Take a timed exam. | Replaces overwhelming flat 13-mode list (maps internally to existing `PracticeMode` enum so zero capability is lost!). |
+| **Chapter Picker Sheet** | Clean modal list of chapters to launch `CHAPTER_WISE` practice. | One clear tap instead of random sorting. |
+| **Practice Session & Explanation** | Distraction-free top progress bar, readable question card, optional subtle confidence chips, clean tap options, rich calm explanation panel with option-by-option breakdown, trap note, mistake diagnosis label, bookmark & report actions. | Preserves scoring, confidence, diagnosis, and bookmarks with better spacing & readability. |
+| **Revision Centre** | Calm status summary → **Due Today** queue (prioritised weak/forgotten items) → **Upcoming** preview → Quick cards for Flashcards/Formulas & Mistake Review. | Replaces technical interval jargon with clear action priority. |
+| **Flashcards & Formula Vault** | Clean filter chips (`All`, `Flashcards`, `Formulas`, `Exceptions`, `Traps`), flip-style tonal cards with generous padding. | Cleaner hierarchy & reveal cue. |
+| **Mock Simulator & Results** | Distraction-free header (timer, question count, flag button), calm palette navigator strip, transactional save note, focused submit confirm; Results screen highlights score, accuracy, skipped/wrong counts, and "Review mistakes" CTA. | Adds question palette pills & submit confirmation dialog so students never submit by accident. |
+| **Mistakes & Weakness** | Plain-language mistake summaries with action button (`Review mistakes`) + weak concept cards linking directly to Concept Detail & Weak-Area practice. | Turns diagnostics into one-tap recovery. |
+| **Analytics** | Concise honest progress view: Overall readiness note, Subject progress bars, Unseen vs Overall accuracy, Recent Mock tests, Clear heuristic disclaimer. | Removes jargon; makes numbers immediately meaningful. |
+| **Profile / More** | Learner header (active exam, daily target switcher) + 4 grouped sections (`Progress & Insights`, `Study Vault`, `Exam & Content`, `App & Data`). | Replaces flat 14-item list. |
+| **Search, Exam Selector, Packs, Updates, Bookmarks, Notes, History, Dispute, Backup, Settings** | Unified `AbhyasResponsiveColumn`, tonal cards, `GuidedEmptyState`, consistent `TopAppBar` back navigation, localized titles, and `48dp` targets. | Complete visual consistency across all 22+ routes. |

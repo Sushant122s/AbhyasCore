@@ -63,6 +63,9 @@ interface ContentDao {
     @Query("SELECT * FROM chapters WHERE subject_id = :subjectId ORDER BY display_order")
     fun observeChapters(subjectId: String): Flow<List<ChapterEntity>>
 
+    @Query("SELECT * FROM chapters ORDER BY subject_id, display_order")
+    fun observeAllChapters(): Flow<List<ChapterEntity>>
+
     @Query("SELECT * FROM concepts WHERE exam_id = :examId ORDER BY chapter_id, difficulty_level")
     fun observeConceptsForExam(examId: String): Flow<List<ConceptEntity>>
 

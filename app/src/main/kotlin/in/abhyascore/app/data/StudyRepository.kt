@@ -56,6 +56,7 @@ class StudyRepository(
     fun observeExams(): Flow<List<ExamEntity>> = contentDao.observeExams()
     fun observeSubjects(examId: String): Flow<List<SubjectEntity>> = contentDao.observeSubjects(examId)
     fun observeChapters(subjectId: String): Flow<List<ChapterEntity>> = contentDao.observeChapters(subjectId)
+    fun observeAllChapters(): Flow<List<ChapterEntity>> = contentDao.observeAllChapters()
     fun observeConceptsForExam(examId: String): Flow<List<ConceptEntity>> = contentDao.observeConceptsForExam(examId)
     fun observeQuestionsForExam(examId: String): Flow<List<QuestionEntity>> = contentDao.observeQuestionsForExam(examId)
     fun observeAllCards(): Flow<List<RevisionCardEntity>> = contentDao.observeAllCards()
@@ -317,8 +318,14 @@ class StudyRepository(
         )
     }
 
-    suspend fun buildPracticeSession(examId: String, mode: PracticeMode, count: Int): List<QuestionWithOptions> {
-        val qs = contentDao.getQuestionsForExam(examId)
+    suspend fun buildPracticeSession(
+        examId: String,
+        mode: PracticeMode,
+        count: Int,
+        chapterIdFilter: String? = null
+    ): List<QuestionWithOptions> {
+        val rawQs = contentDao.getQuestionsForExam(examId)
+        val qs = if (chapterIdFilter != null) rawQs.filter { it.chapterId == chapterIdFilter } else rawQs
         if (qs.isEmpty()) return emptyList()
         val attempts = studentDao.getAllAttempts(defaultProfileId)
         val summary = attempts.groupBy { it.questionId }.mapValues { (qid, list) ->
