@@ -334,7 +334,11 @@ fun PackManagerScreen(packs: List<InstalledPackEntity>) {
 @Composable
 fun UpdateCentreScreen(
     packs: List<InstalledPackEntity>,
+    downloadTasks: List<DownloadTaskEntity>,
+    updateHistory: List<UpdateHistoryEntity>,
     hasTrustedKey: Boolean,
+    contentUrlConfigured: Boolean,
+    appUrlConfigured: Boolean,
     onCheckContent: () -> Unit,
     onCheckApp: () -> Unit
 ) {
@@ -343,7 +347,11 @@ fun UpdateCentreScreen(
             Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Content Packs (Data Only)", style = MaterialTheme.typography.titleMedium)
-                    Text("${packs.size} pack installed · ${if (hasTrustedKey) "Signature verification active" else "Remote OTA disabled until signing key is set"}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        "${packs.size} installed · ${if (hasTrustedKey) "Signature key pinned" else "Fail-closed (no signing key set)"} · ${if (contentUrlConfigured) "HTTPS URL set" else "No remote URL set"}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     Button(onClick = onCheckContent, modifier = Modifier.heightIn(min = 48.dp)) { Text("Check content updates") }
                 }
             }
@@ -352,8 +360,42 @@ fun UpdateCentreScreen(
             Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("App Version", style = MaterialTheme.typography.titleMedium)
-                    Text("v0.1.0-alpha (build 1) · Separate from content packs", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        "v0.1.0-alpha (build 1) · ${if (appUrlConfigured) "HTTPS release URL set" else "No remote release URL set"}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     OutlinedButton(onClick = onCheckApp, modifier = Modifier.heightIn(min = 48.dp)) { Text("Check app updates") }
+                }
+            }
+        }
+        if (downloadTasks.isNotEmpty()) {
+            item { SectionHeader("Download Queue (${downloadTasks.size})") }
+            items(downloadTasks, key = { it.taskId }) { t ->
+                Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("${t.packId} v${t.version}", style = MaterialTheme.typography.titleMedium)
+                            StatusPill(t.status)
+                        }
+                        if (!t.errorMessage.isNullOrBlank()) {
+                            Text(t.errorMessage!!, style = MaterialTheme.typography.labelMedium, color = AbhyasError)
+                        }
+                    }
+                }
+            }
+        }
+        if (updateHistory.isNotEmpty()) {
+            item { SectionHeader("Update History (${updateHistory.size})") }
+            items(updateHistory.take(15), key = { it.historyId }) { h ->
+                Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("${h.updateType} · ${h.targetId}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            StatusPill(h.outcome)
+                        }
+                        Text(h.details, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }

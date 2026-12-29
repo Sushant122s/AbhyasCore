@@ -7,6 +7,8 @@ import `in`.abhyascore.core.content.BundledContentLoader
 import `in`.abhyascore.core.content.ContentDraftProvider
 import `in`.abhyascore.core.content.DisabledOfflineDraftProvider
 import `in`.abhyascore.core.content.PinnedEcdsaSignatureVerifier
+import `in`.abhyascore.core.content.RemoteAppReleaseClient
+import `in`.abhyascore.core.content.RemoteContentManifestClient
 import `in`.abhyascore.core.database.AbhyasDatabase
 import `in`.abhyascore.core.database.LocalBackupManager
 import `in`.abhyascore.domain.engines.ManifestSignatureVerifier
@@ -24,6 +26,12 @@ class AppContainer(context: Context) {
 
     // Production OTA manifest signature verifier fails closed until founder configures public keys.
     val manifestSignatureVerifier: ManifestSignatureVerifier = PinnedEcdsaSignatureVerifier(emptyMap())
+    val contentManifestClient: RemoteContentManifestClient = RemoteContentManifestClient(manifestSignatureVerifier)
+    val appReleaseClient: RemoteAppReleaseClient = RemoteAppReleaseClient()
+
+    // Left blank until founder approves static HTTPS hosting URLs (zero fake URLs).
+    val contentCatalogManifestUrl: String = ""
+    val appReleaseManifestUrl: String = ""
 
     // AI drafting is strictly disabled in the offline student runtime.
     val contentDraftProvider: ContentDraftProvider = DisabledOfflineDraftProvider

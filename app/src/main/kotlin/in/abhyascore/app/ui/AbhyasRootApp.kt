@@ -104,6 +104,8 @@ fun AbhyasRootApp(
     val testResults by repo.observeTestResults().collectAsState(initial = emptyList())
     val disputes by repo.observeDisputes().collectAsState(initial = emptyList())
     val terminology by repo.observeTerminology().collectAsState(initial = emptyList())
+    val downloadTasks by repo.observeDownloadTasks().collectAsState(initial = emptyList())
+    val updateHistory by repo.observeUpdateHistory().collectAsState(initial = emptyList())
 
     val subjectIds = remember(subjects) { subjects.map { it.subjectId }.toSet() }
     val chaptersForExam = remember(allChapters, subjectIds) { allChapters.filter { it.subjectId in subjectIds } }
@@ -457,9 +459,42 @@ fun AbhyasRootApp(
                 Screen.Packs -> PackManagerScreen(packs = packs)
                 Screen.Updates -> UpdateCentreScreen(
                     packs = packs,
+                    downloadTasks = downloadTasks,
+                    updateHistory = updateHistory,
                     hasTrustedKey = false,
-                    onCheckContent = { showMessage("Offline build: remote manifest & signing key not yet provisioned.") },
-                    onCheckApp = { showMessage("Version 0.1.0-alpha (debug/sideload track). No remote release URL set.") }
+                    contentUrlConfigured = container.contentCatalogManifestUrl.isNotBlank(),
+                    appUrlConfigured = container.appReleaseManifestUrl.isNotBlank(),
+                    onCheckContent = {
+                        scope.launch {
+                            val res = container.contentManifestClient.fetchAndVerifyCatalog(
+                                manifestUrl = container.contentCatalogManifestUrl,
+                                appVersionCode = 1,
+                                supportedSchemaVersion = 1,
+                                installedVersions = packs.associate { it.packId to it.versionCode },
+                                nowEpochMillis = System.currentTimeMillis()
+                            )
+                            when (res) {
+                                is AppResult.Success -> showMessage("Catalog verified: ${res.data.packs.size} pack(s) available.")
+                                is AppResult.Failure -> showMessage(res.error.message)
+                            }
+                        }
+                    },
+                    onCheckApp = {
+                        scope.launch {
+                            val res = container.appReleaseClient.fetchReleaseInfo(container.appReleaseManifestUrl)
+                            when (res) {
+                                is AppResult.Success -> {
+                                    val info = res.data
+                                    if (container.appReleaseClient.isUpdateAvailable(1, info)) {
+                                        showMessage("Update available: ${info.latestVersionName}")
+                                    } else {
+                                        showMessage("You are on the latest version.")
+                                    }
+                                }
+                                is AppResult.Failure -> showMessage(res.error.message)
+                            }
+                        }
+                    }
                 )
                 Screen.Bookmarks -> BookmarksScreen(
                     bookmarks = bookmarks,
