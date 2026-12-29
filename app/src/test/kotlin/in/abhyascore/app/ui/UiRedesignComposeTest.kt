@@ -176,6 +176,7 @@ class UiRedesignComposeTest {
     }
 
     @Test
+    @Config(qualifiers = "w412dp-h915dp-mdpi")
     fun profileHubShowsFourGroupedToolCategoriesAndDailyTargetAdjuster() {
         var newTarget = 0
         composeRule.setContent {
@@ -190,7 +191,13 @@ class UiRedesignComposeTest {
             }
         }
         composeRule.onNodeWithText("Progress & Insights").assertIsDisplayed()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Study Vault"))
         composeRule.onNodeWithText("Study Vault").assertIsDisplayed()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Exam & Content"))
+        composeRule.onNodeWithText("Exam & Content").assertIsDisplayed()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("App & Data"))
+        composeRule.onNodeWithText("App & Data").assertIsDisplayed()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("45m"))
         composeRule.onNodeWithText("45m").performClick()
         assertEquals(45, newTarget)
         assertTrue(newTarget == 45)
