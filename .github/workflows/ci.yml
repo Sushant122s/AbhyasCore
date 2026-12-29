@@ -23,6 +23,14 @@ jobs:
           python tools/content_validator.py \
             --pack content-packs/ssc-cgl-vertical-slice \
             --registry content-packs/exam-registry/exams.json
+      - name: Verify production-content rejection gate blocks DRAFT pack
+        run: |
+          if python tools/content_validator.py --pack content-packs/ssc-cgl-vertical-slice --production; then
+            echo "ERROR: Production gate MUST reject DRAFT content!"
+            exit 1
+          else
+            echo "PASS: Production gate correctly rejected DRAFT/unreviewed pack."
+          fi
 
   android-build-and-test:
     name: Unit Tests, Lint & APK Build
