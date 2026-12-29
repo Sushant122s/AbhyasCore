@@ -281,6 +281,11 @@ fun MockSimulatorScreen(
     var result by remember { mutableStateOf<TestResultEntity?>(null) }
     var emptyReason by remember { mutableStateOf<String?>(null) }
     var showSubmitConfirm by remember { mutableStateOf(false) }
+    var useOmrSheet by remember(exam?.formatType) { mutableStateOf(exam?.formatType.equals("OMR", ignoreCase = true)) }
+    var activeSectionIndex by remember { mutableIntStateOf(0) }
+    val lockedSections = remember(activeSectionIndex, exam?.formatType) {
+        if (exam?.examId == "ssc_cgl_t1") (0 until activeSectionIndex).toSet() else emptySet()
+    }
 
     LaunchedEffect(exam?.examId) {
         val eid = exam?.examId ?: "ssc_cgl_t1"
@@ -356,8 +361,25 @@ fun MockSimulatorScreen(
     AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Q ${index + 1} of ${questions.size}", style = MaterialTheme.typography.titleMedium)
-                StatusPill(String.format(Locale.US, "%02d:%02d", mins, secs), containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.primary)
+                Text("${exam?.formatType ?: "CBT"} · Q ${index + 1} of ${questions.size}", style = MaterialTheme.typography.titleMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilterChip(selected = useOmrSheet, onClick = { useOmrSheet = !useOmrSheet }, label = { Text("OMR") })
+                    StatusPill(String.format(Locale.US, "%02d:%02d", mins, secs), containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.primary)
+                }
+            }
+            if (exam?.examId == "ssc_cgl_t1") {
+                Spacer(Modifier.height(6.dp))
+                CbtSectionLockBar(
+                    sectionNames = listOf("Reasoning", "Awareness", "Quant", "English"),
+                    activeSectionIndex = activeSectionIndex,
+                    lockedSectionIndices = lockedSections,
+                    onSelectSection = { nextIdx ->
+                        if (nextIdx !in lockedSections) {
+                            activeSectionIndex = nextIdx
+                            onMessage("Switched section (previous sections lock in CBT mode)")
+                        }
+                    }
+                )
             }
             Spacer(Modifier.height(6.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -401,6 +423,19 @@ fun MockSimulatorScreen(
                 border = if (isSel) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Text("${opt.optionId}. ${opt.textEn}", Modifier.padding(14.dp), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        if (useOmrSheet) {
+            item {
+                OmrBubbleSheetCard(
+                    questionNumber = index + 1,
+                    optionIds = qwo.options.map { it.optionId },
+                    selectedOptionId = selected,
+                    onSelectOption = { optId ->
+                        answers = answers + (qwo.question.questionId to optId)
+                        scope.launch { repo.persistMockSelection(s, qwo.question.questionId, optId, flagged, remainingSec) }
+                    }
+                )
             }
         }
         item {

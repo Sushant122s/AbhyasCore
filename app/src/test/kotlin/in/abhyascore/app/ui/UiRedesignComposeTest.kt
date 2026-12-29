@@ -202,4 +202,32 @@ class UiRedesignComposeTest {
         assertEquals(45, newTarget)
         assertTrue(newTarget == 45)
     }
+
+    @Test
+    fun omrBubbleSheetMarksSelectionAndCbtSectionBarRespectsLocks() {
+        var marked: String? = null
+        var switchedTo = -1
+        composeRule.setContent {
+            AbhyasTheme {
+                androidx.compose.foundation.layout.Column {
+                    CbtSectionLockBar(
+                        sectionNames = listOf("Reasoning", "Quant"),
+                        activeSectionIndex = 1,
+                        lockedSectionIndices = setOf(0),
+                        onSelectSection = { switchedTo = it }
+                    )
+                    OmrBubbleSheetCard(
+                        questionNumber = 1,
+                        optionIds = listOf("A", "B", "C", "D"),
+                        selectedOptionId = null,
+                        onSelectOption = { marked = it }
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithText("Reasoning").performClick()
+        assertEquals(-1, switchedTo) // locked section must ignore click
+        composeRule.onNodeWithContentDescription("OMR bubble B").performClick()
+        assertEquals("B", marked)
+    }
 }
