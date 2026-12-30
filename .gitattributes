@@ -1,0 +1,3 @@
+# Ensure deterministic LF line endings so SHA-256 checksums match across Windows, Linux CI, and Android APKs.
+content-packs/** text eol=lf
+app/src/main/assets/** text eol=lf
