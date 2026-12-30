@@ -325,7 +325,10 @@ fun MockSimulatorScreen(
                 lastVerifiedAt = exam.lastVerifiedAt,
                 verificationStatus = runCatching { VerificationStatus.valueOf(exam.verificationStatus) }
                     .getOrDefault(VerificationStatus.NEEDS_VERIFICATION),
-                staleStatus = exam.staleStatus
+                staleStatus = exam.staleStatus,
+                availableLanguages = runCatching { json.decodeFromString<List<String>>(exam.availableLanguagesJson) }
+                    .getOrDefault(emptyList()),
+                contentAvailable = exam.contentAvailable
             )
             ExamEngine.isRuleStale(entry, todayIso)
         }
