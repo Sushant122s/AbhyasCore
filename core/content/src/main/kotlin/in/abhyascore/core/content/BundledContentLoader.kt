@@ -28,7 +28,12 @@ class BundledContentLoader(
             val contentDao = database.contentDao()
             seedExamRegistry()
             val installed = contentDao.getInstalledPack(DEMO_PACK_ID)
-            if (installed == null || contentDao.countConcepts() == 0) {
+            val bundledVersionCode = runCatching {
+                val manifestRaw = context.assets.open("$DEMO_PACK_ASSET_PATH/manifest.json")
+                    .bufferedReader().use { it.readText() }
+                json.decodeFromString<PackManifest>(manifestRaw).versionCode
+            }.getOrDefault(0)
+            if (installed == null || contentDao.countConcepts() == 0 || bundledVersionCode > installed.versionCode) {
                 importAssetPack(DEMO_PACK_ASSET_PATH)
             }
             Unit

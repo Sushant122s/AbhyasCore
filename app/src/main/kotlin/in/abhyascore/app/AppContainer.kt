@@ -25,7 +25,9 @@ class AppContainer(context: Context) {
     val studyRepository: StudyRepository = StudyRepository(database, backupManager)
 
     // Production OTA manifest signature verifier fails closed until founder configures public keys.
-    val manifestSignatureVerifier: ManifestSignatureVerifier = PinnedEcdsaSignatureVerifier(emptyMap())
+    private val trustedOtaPublicKeysBase64: Map<String, String> = emptyMap()
+    val hasTrustedOtaKey: Boolean get() = trustedOtaPublicKeysBase64.isNotEmpty()
+    val manifestSignatureVerifier: ManifestSignatureVerifier = PinnedEcdsaSignatureVerifier(trustedOtaPublicKeysBase64)
     val contentManifestClient: RemoteContentManifestClient = RemoteContentManifestClient(manifestSignatureVerifier)
     val appReleaseClient: RemoteAppReleaseClient = RemoteAppReleaseClient()
 

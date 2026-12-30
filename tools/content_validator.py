@@ -124,6 +124,9 @@ def validate_pack(pack_dir: Path, production: bool = False) -> Tuple[List[str], 
             errors.append(f"Concept {cid} has invalid approvalStatus {c.get('approvalStatus')}")
         if not c.get("basicExplanation") or not c.get("learningObjective"):
             errors.append(f"Concept {cid} missing learningObjective or basicExplanation")
+        diff = c.get("difficultyLevel")
+        if diff is not None and (not isinstance(diff, int) or isinstance(diff, bool) or not (1 <= diff <= 6)):
+            errors.append(f"Concept {cid} has invalid difficultyLevel {diff!r} (expected int 1..6)")
         if production and c.get("approvalStatus") not in PUBLISHABLE_STATES:
             errors.append(f"Production gate blocked: concept {cid} status is {c.get('approvalStatus')}")
 
@@ -150,6 +153,10 @@ def validate_pack(pack_dir: Path, production: bool = False) -> Tuple[List[str], 
             errors.append(f"Question {qid} references unknown conceptId {q.get('conceptId')}")
         if q.get("sourceId") not in source_ids:
             errors.append(f"Question {qid} references unknown sourceId {q.get('sourceId')}")
+
+        q_diff = q.get("difficultyLevel")
+        if q_diff is not None and (not isinstance(q_diff, int) or isinstance(q_diff, bool) or not (1 <= q_diff <= 6)):
+            errors.append(f"Question {qid} has invalid difficultyLevel {q_diff!r} (expected int 1..6)")
 
         status = q.get("approvalStatus")
         if status not in ALL_APPROVAL_STATES:
@@ -233,6 +240,55 @@ def write_checksums(pack_dir: Path) -> Dict[str, str]:
     return checksums
 
 
+def verify_checksums(pack_dir: Path) -> List[str]:
+    """Verifies an existing checksums.json against every file inside pack_dir."""
+    errors: List[str] = []
+    cs_path = pack_dir / "checksums.json"
+    if not cs_path.exists():
+        return [f"Missing checksums.json in {pack_dir}"]
+    try:
+        recorded = json.loads(cs_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"Invalid checksums.json: {exc}"]
+    if not isinstance(recorded, dict) or not recorded:
+        return ["checksums.json must be a non-empty JSON object"]
+    actual_files = {
+        p.relative_to(pack_dir).as_posix(): p
+        for p in sorted(pack_dir.rglob("*"))
+        if p.is_file() and p.name != "checksums.json"
+    }
+    for rel, expected_hash in recorded.items():
+        if rel not in actual_files:
+            errors.append(f"checksums.json entry missing on disk: {rel}")
+            continue
+        actual_hash = sha256_file(actual_files[rel])
+        if actual_hash.lower() != str(expected_hash).lower():
+            errors.append(f"SHA-256 mismatch for {rel}: expected {expected_hash}, got {actual_hash}")
+    for rel in actual_files:
+        if rel not in recorded:
+            errors.append(f"Pack file missing from checksums.json: {rel}")
+    return errors
+
+
+def verify_assets_mirror(pack_dir: Path, assets_dir: Path) -> List[str]:
+    """Verifies byte-for-byte SHA-256 parity between source pack_dir and Android assets mirror."""
+    errors: List[str] = []
+    if not assets_dir.is_dir():
+        return [f"Assets mirror directory not found: {assets_dir}"]
+    src_files = {p.relative_to(pack_dir).as_posix(): p for p in pack_dir.rglob("*") if p.is_file()}
+    dst_files = {p.relative_to(assets_dir).as_posix(): p for p in assets_dir.rglob("*") if p.is_file()}
+    for rel, sp in sorted(src_files.items()):
+        if rel not in dst_files:
+            errors.append(f"Assets mirror missing file: {rel}")
+            continue
+        if sha256_file(sp) != sha256_file(dst_files[rel]):
+            errors.append(f"Assets mirror drift detected for {rel}")
+    for rel in sorted(dst_files):
+        if rel not in src_files:
+            errors.append(f"Extra untracked file in assets mirror: {rel}")
+    return errors
+
+
 def validate_exam_registry(path: Path) -> List[str]:
     errors: List[str] = []
     if not path.exists():
@@ -247,6 +303,14 @@ def validate_exam_registry(path: Path) -> List[str]:
         for req in ("sourceDate", "validFrom", "validUntil", "lastVerifiedAt", "verificationStatus", "staleStatus"):
             if req not in e:
                 errors.append(f"Exam {eid} missing metadata field {req}")
+        for sec in e.get("sections", []):
+            sid = sec.get("sectionId", "?")
+            if sec.get("questionCount", 0) <= 0:
+                errors.append(f"Exam {eid} section {sid} questionCount must be > 0")
+            if sec.get("marksCorrect", 0) <= 0:
+                errors.append(f"Exam {eid} section {sid} marksCorrect must be > 0")
+            if sec.get("marksIncorrect", 0) > 0:
+                errors.append(f"Exam {eid} section {sid} marksIncorrect must be <= 0")
     return errors
 
 
@@ -255,12 +319,18 @@ def main() -> int:
     parser.add_argument("--pack", type=Path, required=True, help="Path to content pack directory")
     parser.add_argument("--registry", type=Path, help="Optional path to exams.json registry")
     parser.add_argument("--production", action="store_true", help="Enforce strict production approval & license gates")
+    parser.add_argument("--verify-checksums", action="store_true", help="Verify existing checksums.json matches pack files")
+    parser.add_argument("--assets-mirror", type=Path, help="Verify byte-for-byte SHA-256 parity with Android assets mirror")
     parser.add_argument("--write-checksums", action="store_true", help="Generate checksums.json after clean validation")
     args = parser.parse_args()
 
     errors, stats = validate_pack(args.pack, production=args.production)
     if args.registry:
         errors.extend(validate_exam_registry(args.registry))
+    if args.verify_checksums:
+        errors.extend(verify_checksums(args.pack))
+    if args.assets_mirror:
+        errors.extend(verify_assets_mirror(args.pack, args.assets_mirror))
 
     if errors:
         print(f"VALIDATION FAILED ({len(errors)} error(s)):")

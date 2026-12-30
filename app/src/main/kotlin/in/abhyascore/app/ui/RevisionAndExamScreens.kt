@@ -18,21 +18,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import `in`.abhyascore.app.data.MockResultAnalysisDto
 import `in`.abhyascore.app.data.QuestionWithOptions
 import `in`.abhyascore.app.data.StudyRepository
+import `in`.abhyascore.core.common.ExamCategory
+import `in`.abhyascore.core.common.ExamFormatType
+import `in`.abhyascore.core.common.ExamRegistryEntry
+import `in`.abhyascore.core.common.ExamSectionRule
 import `in`.abhyascore.core.common.LocalizedStrings
 import `in`.abhyascore.core.common.RecallRating
+import `in`.abhyascore.core.common.VerificationStatus
 import `in`.abhyascore.core.database.entities.*
 import `in`.abhyascore.core.designsystem.*
+import `in`.abhyascore.domain.engines.ExamEngine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 @Composable
 fun RevisionCentreScreen(
     strings: LocalizedStrings,
     schedules: List<RevisionScheduleEntity>,
     concepts: List<ConceptEntity>,
+    nowMillis: Long,
     repo: StudyRepository,
     onOpenConcept: (String) -> Unit,
     onOpenVault: () -> Unit,
@@ -41,9 +53,8 @@ fun RevisionCentreScreen(
 ) {
     val scope = rememberCoroutineScope()
     val conceptMap = remember(concepts) { concepts.associateBy { it.conceptId } }
-    val now = System.currentTimeMillis()
-    val due = remember(schedules, now) { schedules.filter { it.dueAt <= now }.sortedBy { it.dueAt } }
-    val upcoming = remember(schedules, now) { schedules.filter { it.dueAt > now }.sortedBy { it.dueAt } }
+    val due = remember(schedules, nowMillis) { schedules.filter { it.dueAt <= nowMillis }.sortedBy { it.dueAt } }
+    val upcoming = remember(schedules, nowMillis) { schedules.filter { it.dueAt > nowMillis }.sortedBy { it.dueAt } }
 
     AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.md)) {
         item { SectionHeader(strings.navRevise, "Short recall sessions beat rereading") }
@@ -65,10 +76,10 @@ fun RevisionCentreScreen(
             item { SectionHeader("Due today (${due.size})") }
             if (due.isEmpty()) {
                 item {
-                    Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = AbhyasSuccessBg) {
+                    Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = AbhyasTheme.colors.successBg) {
                         Row(Modifier.padding(AbhyasSpacing.md).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Outlined.CheckCircle, null, tint = AbhyasSuccess)
-                            Text("You're all caught up for today!", style = MaterialTheme.typography.titleMedium, color = AbhyasSuccess)
+                            Icon(Icons.Outlined.CheckCircle, null, tint = AbhyasTheme.colors.success)
+                            Text("You're all caught up for today!", style = MaterialTheme.typography.titleMedium, color = AbhyasTheme.colors.success)
                         }
                     }
                 }
@@ -128,15 +139,15 @@ private fun RevisionItemCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(AbhyasRadius.card),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(0.5.dp, if (isDue) AbhyasWarningBorder.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+        border = BorderStroke(0.5.dp, if (isDue) AbhyasTheme.colors.warningBorder.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
     ) {
         Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.xs)) {
             Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 StatusPill(
                     badgeText,
-                    containerColor = if (isDue) AbhyasWarningBg else MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = if (isDue) AbhyasWarningText else MaterialTheme.colorScheme.onSurfaceVariant
+                    containerColor = if (isDue) AbhyasTheme.colors.warningBg else MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = if (isDue) AbhyasTheme.colors.warningText else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -272,42 +283,99 @@ fun MockSimulatorScreen(
     onMessage: (String) -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val json = remember { Json { ignoreUnknownKeys = true } }
     var session by remember { mutableStateOf<TestSessionEntity?>(null) }
+    var rules by remember { mutableStateOf<List<ExamSectionRule>>(emptyList()) }
     var questions by remember { mutableStateOf<List<QuestionWithOptions>>(emptyList()) }
     var answers by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var flags by remember { mutableStateOf<Set<String>>(emptySet()) }
     var index by remember { mutableIntStateOf(0) }
+    var questionEnteredAtMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var remainingSec by remember { mutableLongStateOf(0L) }
     var result by remember { mutableStateOf<TestResultEntity?>(null) }
     var emptyReason by remember { mutableStateOf<String?>(null) }
     var showSubmitConfirm by remember { mutableStateOf(false) }
     var useOmrSheet by remember(exam?.formatType) { mutableStateOf(exam?.formatType.equals("OMR", ignoreCase = true)) }
     var activeSectionIndex by remember { mutableIntStateOf(0) }
-    val lockedSections = remember(activeSectionIndex, exam?.formatType) {
-        if (exam?.examId == "ssc_cgl_t1") (0 until activeSectionIndex).toSet() else emptySet()
+    val lockedSections = remember(activeSectionIndex, rules) {
+        rules.mapIndexedNotNull { idx, r ->
+            if (idx < activeSectionIndex && r.sectionalTimingLocked) idx else null
+        }.toSet()
+    }
+    val ruleIsStale = remember(exam) {
+        if (exam == null) false
+        else {
+            val todayIso = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }.format(Date())
+            val entry = ExamRegistryEntry(
+                examId = exam.examId,
+                officialName = exam.officialName,
+                category = runCatching { ExamCategory.valueOf(exam.category) }.getOrDefault(ExamCategory.SSC),
+                formatType = runCatching { ExamFormatType.valueOf(exam.formatType) }.getOrDefault(ExamFormatType.CBT),
+                description = exam.description,
+                applicableYear = exam.applicableYear,
+                syllabusVersion = exam.syllabusVersion,
+                configVersion = exam.configVersion,
+                sourceTitle = exam.sourceTitle,
+                sourceUrl = exam.sourceUrl,
+                sourceDate = exam.sourceDate,
+                validFrom = exam.validFrom,
+                validUntil = exam.validUntil,
+                lastVerifiedAt = exam.lastVerifiedAt,
+                verificationStatus = runCatching { VerificationStatus.valueOf(exam.verificationStatus) }
+                    .getOrDefault(VerificationStatus.NEEDS_VERIFICATION),
+                staleStatus = exam.staleStatus
+            )
+            ExamEngine.isRuleStale(entry, todayIso)
+        }
     }
 
     LaunchedEffect(exam?.examId) {
         val eid = exam?.examId ?: "ssc_cgl_t1"
+        rules = repo.getExamRules(eid).map { r ->
+            ExamSectionRule(
+                r.sectionId, r.sectionName, r.questionCount, r.maxMarks,
+                r.durationMinutes, r.marksCorrect, r.marksIncorrect, r.marksUnattempted,
+                r.sectionalTimingLocked, r.allowBackNavigation, r.displayOrder
+            )
+        }
         val pair = repo.createOrResumeMockSession(eid, "SECTIONAL_PRACTICE", 15)
         if (pair == null) {
             emptyReason = "No questions are available yet for ${exam?.officialName ?: eid}. Switch to SSC CGL Tier-I draft demo pack."
         } else {
             session = pair.first
             questions = pair.second
+            activeSectionIndex = pair.first.currentSectionIndex.coerceIn(0, (rules.size - 1).coerceAtLeast(0))
+            index = pair.first.currentQuestionIndex.coerceIn(0, (pair.second.size - 1).coerceAtLeast(0))
             remainingSec = pair.first.remainingSeconds
+            questionEnteredAtMs = System.currentTimeMillis()
             answers = repo.getSavedMockAnswers(pair.first.sessionId)
             flags = repo.getSavedMockFlags(pair.first.sessionId)
         }
     }
 
     LaunchedEffect(session?.sessionId, result == null) {
+        var tickSincePersist = 0
         if (session != null && result == null) {
             while (remainingSec > 0 && result == null) {
                 delay(1000L)
                 remainingSec--
+                tickSincePersist++
+                if (tickSincePersist >= 15 && session != null) {
+                    tickSincePersist = 0
+                    val now = System.currentTimeMillis()
+                    val delta = (now - questionEnteredAtMs).coerceAtLeast(0L)
+                    questionEnteredAtMs = now
+                    val curQid = questions.getOrNull(index)?.question?.questionId
+                    repo.persistMockTimerTick(session!!, remainingSec, curQid, delta)
+                }
             }
             if (remainingSec == 0L && result == null && session != null) {
+                val now = System.currentTimeMillis()
+                val delta = (now - questionEnteredAtMs).coerceAtLeast(0L)
+                val curQid = questions.getOrNull(index)?.question?.questionId
+                repo.persistMockTimerTick(session!!, 0L, curQid, delta)
                 result = repo.submitMockSession(session!!.copy(remainingSeconds = 0L))
             }
         }
@@ -322,8 +390,16 @@ fun MockSimulatorScreen(
 
     val res = result
     if (res != null) {
+        val parsedAnalysis = remember(res.analysisJson) {
+            runCatching { json.decodeFromString<MockResultAnalysisDto>(res.analysisJson) }.getOrNull()
+        }
         AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.md)) {
-            item { SectionHeader("Exam Summary", res.analysisJson) }
+            item {
+                SectionHeader(
+                    "Exam Summary",
+                    parsedAnalysis?.limitationNotice ?: res.analysisJson
+                )
+            }
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     MetricTile("Score", "${res.score} / ${res.maxMarks}", Modifier.weight(1f))
@@ -335,6 +411,26 @@ fun MockSimulatorScreen(
                     MetricTile("Correct", "${res.correctCount}", Modifier.weight(1f))
                     MetricTile("Wrong", "${res.incorrectCount}", Modifier.weight(1f))
                     MetricTile("Skipped", "${res.unattemptedCount}", Modifier.weight(1f))
+                }
+            }
+            if (parsedAnalysis != null && parsedAnalysis.sectionBreakdown.isNotEmpty()) {
+                item { SectionHeader("Section Breakdown") }
+                items(parsedAnalysis.sectionBreakdown, key = { it.sectionId }) { sb ->
+                    Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = MaterialTheme.colorScheme.surface) {
+                        Row(Modifier.padding(AbhyasSpacing.md).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.weight(1f)) {
+                                Text(sb.sectionName, style = MaterialTheme.typography.titleMedium)
+                                Text("${sb.correct} right · ${sb.incorrect} wrong · ${sb.unattempted} skipped", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            StatusPill("${sb.score}/${sb.maxMarks}")
+                        }
+                    }
+                }
+            }
+            if (parsedAnalysis != null && parsedAnalysis.totalTimeMs > 0L) {
+                item {
+                    val totalMin = (parsedAnalysis.totalTimeMs + 59_999L) / 60_000L
+                    Text("Tracked time spent: ~${totalMin} min", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             item {
@@ -367,16 +463,24 @@ fun MockSimulatorScreen(
                     StatusPill(String.format(Locale.US, "%02d:%02d", mins, secs), containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.primary)
                 }
             }
-            if (exam?.examId == "ssc_cgl_t1") {
+            if (ruleIsStale) {
+                Spacer(Modifier.height(4.dp))
+                GentleDraftNotice("Exam rules need official re-verification — confirm latest notice before final exams.")
+            }
+            if (rules.size > 1) {
                 Spacer(Modifier.height(6.dp))
                 CbtSectionLockBar(
-                    sectionNames = listOf("Reasoning", "Awareness", "Quant", "English"),
+                    sectionNames = rules.map { it.sectionName },
                     activeSectionIndex = activeSectionIndex,
                     lockedSectionIndices = lockedSections,
                     onSelectSection = { nextIdx ->
-                        if (nextIdx !in lockedSections) {
+                        val activeRule = rules.getOrNull(activeSectionIndex)
+                        val allowed = activeRule == null || ExamEngine.canNavigateToSection(activeRule, activeSectionIndex, nextIdx)
+                        if (nextIdx !in lockedSections && (allowed || nextIdx > activeSectionIndex)) {
                             activeSectionIndex = nextIdx
-                            onMessage("Switched section (previous sections lock in CBT mode)")
+                            onMessage("Switched to ${rules[nextIdx].sectionName}")
+                        } else {
+                            onMessage("Previous section is locked under timed CBT rules.")
                         }
                     }
                 )
@@ -393,18 +497,31 @@ fun MockSimulatorScreen(
                             .background(
                                 when {
                                     i == index -> MaterialTheme.colorScheme.primary
-                                    fl -> AbhyasWarningBg
-                                    ans -> AbhyasSuccessBg
+                                    fl -> AbhyasTheme.colors.warningBg
+                                    ans -> AbhyasTheme.colors.successBg
                                     else -> MaterialTheme.colorScheme.surfaceVariant
                                 }
                             )
-                            .clickable { index = i },
+                            .clickable {
+                                val now = System.currentTimeMillis()
+                                val delta = (now - questionEnteredAtMs).coerceAtLeast(0L)
+                                questionEnteredAtMs = now
+                                scope.launch {
+                                    repo.persistMockSelection(s, qwo.question.questionId, selected, flagged, remainingSec, delta, activeSectionIndex, i)
+                                }
+                                index = i
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             "${i + 1}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (i == index) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                            color = when {
+                                i == index -> MaterialTheme.colorScheme.onPrimary
+                                fl -> AbhyasTheme.colors.warningText
+                                ans -> AbhyasTheme.colors.success
+                                else -> MaterialTheme.colorScheme.onSurface
+                            }
                         )
                     }
                 }
@@ -416,7 +533,10 @@ fun MockSimulatorScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth().clickable {
                     answers = answers + (qwo.question.questionId to opt.optionId)
-                    scope.launch { repo.persistMockSelection(s, qwo.question.questionId, opt.optionId, flagged, remainingSec) }
+                    val now = System.currentTimeMillis()
+                    val delta = (now - questionEnteredAtMs).coerceAtLeast(0L)
+                    questionEnteredAtMs = now
+                    scope.launch { repo.persistMockSelection(s, qwo.question.questionId, opt.optionId, flagged, remainingSec, delta, activeSectionIndex, index) }
                 },
                 shape = RoundedCornerShape(AbhyasRadius.small),
                 color = if (isSel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
@@ -433,7 +553,10 @@ fun MockSimulatorScreen(
                     selectedOptionId = selected,
                     onSelectOption = { optId ->
                         answers = answers + (qwo.question.questionId to optId)
-                        scope.launch { repo.persistMockSelection(s, qwo.question.questionId, optId, flagged, remainingSec) }
+                        val now = System.currentTimeMillis()
+                        val delta = (now - questionEnteredAtMs).coerceAtLeast(0L)
+                        questionEnteredAtMs = now
+                        scope.launch { repo.persistMockSelection(s, qwo.question.questionId, optId, flagged, remainingSec, delta, activeSectionIndex, index) }
                     }
                 )
             }
@@ -443,17 +566,36 @@ fun MockSimulatorScreen(
                 OutlinedButton(onClick = {
                     val newFlag = !flagged
                     flags = if (newFlag) flags + qwo.question.questionId else flags - qwo.question.questionId
-                    scope.launch { repo.persistMockSelection(s, qwo.question.questionId, selected, newFlag, remainingSec) }
+                    val now = System.currentTimeMillis()
+                    val delta = (now - questionEnteredAtMs).coerceAtLeast(0L)
+                    questionEnteredAtMs = now
+                    scope.launch { repo.persistMockSelection(s, qwo.question.questionId, selected, newFlag, remainingSec, delta, activeSectionIndex, index) }
                 }, modifier = Modifier.heightIn(min = 48.dp)) { Text(if (flagged) "Unflag" else "Flag") }
-                OutlinedButton(onClick = { if (index > 0) index-- }, enabled = index > 0, modifier = Modifier.heightIn(min = 48.dp)) { Text("Prev") }
-                Button(onClick = { if (index < questions.lastIndex) index++ }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), enabled = index < questions.lastIndex) { Text("Next") }
+                OutlinedButton(onClick = {
+                    if (index > 0) {
+                        val now = System.currentTimeMillis()
+                        val delta = (now - questionEnteredAtMs).coerceAtLeast(0L)
+                        questionEnteredAtMs = now
+                        scope.launch { repo.persistMockSelection(s, qwo.question.questionId, selected, flagged, remainingSec, delta, activeSectionIndex, index - 1) }
+                        index--
+                    }
+                }, enabled = index > 0, modifier = Modifier.heightIn(min = 48.dp)) { Text("Prev") }
+                Button(onClick = {
+                    if (index < questions.lastIndex) {
+                        val now = System.currentTimeMillis()
+                        val delta = (now - questionEnteredAtMs).coerceAtLeast(0L)
+                        questionEnteredAtMs = now
+                        scope.launch { repo.persistMockSelection(s, qwo.question.questionId, selected, flagged, remainingSec, delta, activeSectionIndex, index + 1) }
+                        index++
+                    }
+                }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), enabled = index < questions.lastIndex) { Text("Next") }
             }
         }
         item {
             FilledTonalButton(onClick = { showSubmitConfirm = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text("Submit Exam (${answers.size}/${questions.size} answered)")
             }
-            Text("Answers save automatically on every tap.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Answers save automatically on every tap and timer checkpoints every 15s.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 
@@ -465,7 +607,10 @@ fun MockSimulatorScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showSubmitConfirm = false
+                    val now = System.currentTimeMillis()
+                    val delta = (now - questionEnteredAtMs).coerceAtLeast(0L)
                     scope.launch {
+                        repo.persistMockTimerTick(s, remainingSec, qwo.question.questionId, delta)
                         result = repo.submitMockSession(s.copy(remainingSeconds = remainingSec))
                         onMessage("Exam submitted safely")
                     }

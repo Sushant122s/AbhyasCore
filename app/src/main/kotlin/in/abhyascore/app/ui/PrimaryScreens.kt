@@ -50,14 +50,12 @@ fun HomeScreen(
     onOpenConcept: (String) -> Unit,
     onOpenLearn: () -> Unit,
     onOpenRevision: () -> Unit,
-    onOpenMistakes: () -> Unit,
-    onOpenPracticeMode: (PracticeMode) -> Unit,
     onPlanTaskClick: (StudyPlanTask) -> Unit
 ) {
     val todayStart = remember { (System.currentTimeMillis() / ClockProvider.MILLIS_PER_DAY) * ClockProvider.MILLIS_PER_DAY }
     val todayMinutesDone = remember(attempts, todayStart) {
-        val count = attempts.count { it.attemptedAt >= todayStart }
-        (count * 2).coerceAtMost(plan.dailyTargetMinutes)
+        val totalMs = attempts.filter { it.attemptedAt >= todayStart }.sumOf { it.responseTimeMs.coerceAtLeast(0L) }
+        if (totalMs <= 0L) 0 else ((totalMs + 59_999L) / 60_000L).toInt()
     }
     val progressFraction = if (conceptsCount > 0) completedConceptsCount.toFloat() / conceptsCount else 0f
 
@@ -160,10 +158,10 @@ fun HomeScreen(
                     if (dueRevisionsCount > 0) onOpenRevision() else onOpenLearn()
                 },
                 shape = RoundedCornerShape(AbhyasRadius.card),
-                color = if (dueRevisionsCount > 0) AbhyasWarningBg else MaterialTheme.colorScheme.surface,
+                color = if (dueRevisionsCount > 0) AbhyasTheme.colors.warningBg else MaterialTheme.colorScheme.surface,
                 border = BorderStroke(
                     0.5.dp,
-                    if (dueRevisionsCount > 0) AbhyasWarningBorder.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                    if (dueRevisionsCount > 0) AbhyasTheme.colors.warningBorder.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
                 )
             ) {
                 Row(
@@ -174,18 +172,18 @@ fun HomeScreen(
                     Icon(
                         if (dueRevisionsCount > 0) Icons.Outlined.Schedule else Icons.Outlined.CheckCircle,
                         contentDescription = null,
-                        tint = if (dueRevisionsCount > 0) AbhyasWarningText else AbhyasSuccess
+                        tint = if (dueRevisionsCount > 0) AbhyasTheme.colors.warningText else AbhyasTheme.colors.success
                     )
                     Column(Modifier.weight(1f)) {
                         Text(
                             if (dueRevisionsCount > 0) "$dueRevisionsCount ${strings.dueRevisionLabel.lowercase()}" else "All caught up on revisions",
                             style = MaterialTheme.typography.titleMedium,
-                            color = if (dueRevisionsCount > 0) AbhyasWarningText else MaterialTheme.colorScheme.onSurface
+                            color = if (dueRevisionsCount > 0) AbhyasTheme.colors.warningText else MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             if (dueRevisionsCount > 0) "A quick recall session keeps ideas fresh." else "New concepts you finish appear here automatically.",
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (dueRevisionsCount > 0) AbhyasWarningText.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (dueRevisionsCount > 0) AbhyasTheme.colors.warningText.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Icon(Icons.Outlined.ChevronRight, contentDescription = null)
@@ -421,7 +419,7 @@ fun ChapterDetailScreen(
                             else -> Icons.Outlined.RadioButtonUnchecked
                         },
                         contentDescription = null,
-                        tint = if (p?.isRead == true) AbhyasSuccess else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (p?.isRead == true) AbhyasTheme.colors.success else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(cTitle, style = MaterialTheme.typography.titleMedium)
@@ -502,19 +500,24 @@ fun ConceptDetailScreen(
                     }
                     OutlinedButton(
                         onClick = {
-                            tts = TextToSpeech(context) { status ->
+                            tts?.stop()
+                            tts?.shutdown()
+                            tts = null
+                            var created: TextToSpeech? = null
+                            created = TextToSpeech(context) { status ->
                                 if (status == TextToSpeech.SUCCESS) {
                                     val locale = if (language == LanguageCode.HI) Locale.forLanguageTag("hi-IN") else Locale.ENGLISH
-                                    val avail = tts?.setLanguage(locale)
+                                    val avail = created?.setLanguage(locale)
                                     if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
                                         scope.launch { onMessage("Offline voice isn't installed for this language.") }
                                     } else {
-                                        tts?.speak("$title. ${c.basicExplanation}", TextToSpeech.QUEUE_FLUSH, null, c.conceptId)
+                                        created?.speak("$title. ${c.basicExplanation}", TextToSpeech.QUEUE_FLUSH, null, c.conceptId)
                                     }
                                 } else {
                                     scope.launch { onMessage("Speech engine unavailable on device.") }
                                 }
                             }
+                            tts = created
                         },
                         modifier = Modifier.heightIn(min = 44.dp)
                     ) {
@@ -588,11 +591,11 @@ fun ConceptDetailScreen(
 
         if (c.commonConfusion.isNotBlank() || c.examinerTraps.isNotBlank()) {
             item {
-                Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = AbhyasWarningBg) {
+                Surface(shape = RoundedCornerShape(AbhyasRadius.card), color = AbhyasTheme.colors.warningBg) {
                     Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Watch Out For Common Mistakes", style = MaterialTheme.typography.titleMedium, color = AbhyasWarningText)
-                        if (c.commonConfusion.isNotBlank()) Text(c.commonConfusion, fontSize = (14 * scale).sp, color = AbhyasWarningText)
-                        if (c.examinerTraps.isNotBlank()) Text("Exam trap: ${c.examinerTraps}", fontSize = (14 * scale).sp, color = AbhyasWarningText)
+                        Text("Watch Out For Common Mistakes", style = MaterialTheme.typography.titleMedium, color = AbhyasTheme.colors.warningText)
+                        if (c.commonConfusion.isNotBlank()) Text(c.commonConfusion, fontSize = (14 * scale).sp, color = AbhyasTheme.colors.warningText)
+                        if (c.examinerTraps.isNotBlank()) Text("Exam trap: ${c.examinerTraps}", fontSize = (14 * scale).sp, color = AbhyasTheme.colors.warningText)
                     }
                 }
             }
@@ -696,16 +699,16 @@ private fun CleanInlineQuestionCard(
                 val isCorrect = opt.optionId == q.correctOptionId
                 val border = when {
                     selectedOptionId == null -> BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
-                    isCorrect -> BorderStroke(1.5.dp, AbhyasSuccess)
-                    isSelected -> BorderStroke(1.5.dp, AbhyasError)
+                    isCorrect -> BorderStroke(1.5.dp, AbhyasTheme.colors.success)
+                    isSelected -> BorderStroke(1.5.dp, AbhyasTheme.colors.error)
                     else -> BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 }
                 Surface(
                     modifier = Modifier.fillMaxWidth().clickable(enabled = selectedOptionId == null) { onSelect(opt.optionId) },
                     shape = RoundedCornerShape(AbhyasRadius.small),
                     color = when {
-                        selectedOptionId != null && isCorrect -> AbhyasSuccessBg
-                        selectedOptionId != null && isSelected -> AbhyasErrorBg
+                        selectedOptionId != null && isCorrect -> AbhyasTheme.colors.successBg
+                        selectedOptionId != null && isSelected -> AbhyasTheme.colors.errorBg
                         else -> MaterialTheme.colorScheme.background
                     },
                     border = border
@@ -722,7 +725,7 @@ private fun CleanInlineQuestionCard(
                 Text(
                     q.correctExplanation,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (selectedOptionId == q.correctOptionId) AbhyasSuccess else AbhyasError
+                    color = if (selectedOptionId == q.correctOptionId) AbhyasTheme.colors.success else AbhyasTheme.colors.error
                 )
             }
         }
@@ -932,10 +935,11 @@ fun PracticeSessionScreen(
             val isRight = opt.optionId == qwo.question.correctOptionId
             val border = when {
                 selected == null -> BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
-                isRight -> BorderStroke(1.5.dp, AbhyasSuccess)
-                isSel -> BorderStroke(1.5.dp, AbhyasError)
+                isRight -> BorderStroke(1.5.dp, AbhyasTheme.colors.success)
+                isSel -> BorderStroke(1.5.dp, AbhyasTheme.colors.error)
                 else -> BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             }
+            val (optText, _) = localizedText(language, opt.textEn, opt.textHi, opt.textHinglish)
             Surface(
                 modifier = Modifier.fillMaxWidth().clickable(enabled = selected == null) {
                     selected = opt.optionId
@@ -947,14 +951,14 @@ fun PracticeSessionScreen(
                 },
                 shape = RoundedCornerShape(AbhyasRadius.small),
                 color = when {
-                    selected != null && isRight -> AbhyasSuccessBg
-                    selected != null && isSel -> AbhyasErrorBg
+                    selected != null && isRight -> AbhyasTheme.colors.successBg
+                    selected != null && isSel -> AbhyasTheme.colors.errorBg
                     else -> MaterialTheme.colorScheme.surface
                 },
                 border = border
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("${opt.optionId}. ${opt.textEn}", style = MaterialTheme.typography.bodyLarge)
+                    Text("${opt.optionId}. $optText", style = MaterialTheme.typography.bodyLarge)
                     if (selected != null && !isRight && opt.incorrectExplanation.isNotBlank()) {
                         Text(opt.incorrectExplanation, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -968,11 +972,11 @@ fun PracticeSessionScreen(
                         Text(
                             if (selected == qwo.question.correctOptionId) "Correct!" else "Correct answer: ${qwo.question.correctOptionId}",
                             style = MaterialTheme.typography.titleMedium,
-                            color = if (selected == qwo.question.correctOptionId) AbhyasSuccess else AbhyasError
+                            color = if (selected == qwo.question.correctOptionId) AbhyasTheme.colors.success else AbhyasTheme.colors.error
                         )
                         Text(qwo.question.correctExplanation, style = MaterialTheme.typography.bodyMedium)
                         if (qwo.question.commonTrap.isNotBlank()) {
-                            Text("Watch out: ${qwo.question.commonTrap}", style = MaterialTheme.typography.labelMedium, color = AbhyasWarningText)
+                            Text("Watch out: ${qwo.question.commonTrap}", style = MaterialTheme.typography.labelMedium, color = AbhyasTheme.colors.warningText)
                         }
                         if (lastDiag != null) {
                             Text("Likely reason: ${lastDiag!!.replace("_", " ").lowercase()}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)

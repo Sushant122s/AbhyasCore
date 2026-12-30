@@ -82,6 +82,46 @@ class ContentValidatorTests(unittest.TestCase):
             errs, _ = cv.validate_pack(p, production=False)
             self.assertTrue(any("Duplicate question content" in e for e in errs))
 
+    def test_invalid_difficulty_level_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._make_minimal_pack(Path(d))
+            qs = json.loads((p / "questions.json").read_text(encoding="utf-8"))
+            qs[0]["difficultyLevel"] = 9
+            (p / "questions.json").write_text(json.dumps(qs), encoding="utf-8")
+            errs, _ = cv.validate_pack(p, production=False)
+            self.assertTrue(any("invalid difficultyLevel" in e for e in errs))
+
+    def test_verify_checksums_and_assets_mirror_detect_tampering(self):
+        with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2:
+            src = self._make_minimal_pack(Path(d1))
+            cv.write_checksums(src)
+            self.assertEqual(cv.verify_checksums(src), [])
+            mirror = Path(d2)
+            shutil.copytree(src, mirror, dirs_exist_ok=True)
+            self.assertEqual(cv.verify_assets_mirror(src, mirror), [])
+            # Tamper mirror file -> parity check catches drift
+            (mirror / "cards.json").write_text("[{}]", encoding="utf-8")
+            self.assertTrue(any("drift" in e for e in cv.verify_assets_mirror(src, mirror)))
+            # Tamper source file -> checksum check catches mismatch
+            (src / "cards.json").write_text("[{}]", encoding="utf-8")
+            self.assertTrue(any("SHA-256 mismatch" in e for e in cv.verify_checksums(src)))
+
+    def test_exam_registry_rejects_invalid_section_rules(self):
+        with tempfile.TemporaryDirectory() as d:
+            reg = Path(d) / "exams.json"
+            reg.write_text(json.dumps({"exams": [{
+                "examId": "bad_exam",
+                "sourceDate": "2026-12-29",
+                "validFrom": "2026-01-01",
+                "validUntil": "2027-01-01",
+                "lastVerifiedAt": "2026-12-29",
+                "verificationStatus": "VERIFIED_OFFICIAL",
+                "staleStatus": "CURRENT",
+                "sections": [{"sectionId": "s1", "questionCount": 0, "marksCorrect": 0, "marksIncorrect": 1}]
+            }]}), encoding="utf-8")
+            errs = cv.validate_exam_registry(reg)
+            self.assertEqual(len(errs), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

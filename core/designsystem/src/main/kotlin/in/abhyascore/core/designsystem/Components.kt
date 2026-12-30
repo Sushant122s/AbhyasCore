@@ -410,7 +410,7 @@ fun StatusPill(
 fun OfflineReadyChip(text: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        color = AbhyasSuccessBg,
+        color = AbhyasTheme.colors.successBg,
         shape = RoundedCornerShape(AbhyasRadius.chip)
     ) {
         Row(
@@ -418,8 +418,8 @@ fun OfflineReadyChip(text: String, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Icon(Icons.Outlined.CloudDone, contentDescription = null, tint = AbhyasSuccess, modifier = Modifier.size(14.dp))
-            Text(text, style = MaterialTheme.typography.labelMedium, color = AbhyasSuccess, maxLines = 1)
+            Icon(Icons.Outlined.CloudDone, contentDescription = null, tint = AbhyasTheme.colors.success, modifier = Modifier.size(14.dp))
+            Text(text, style = MaterialTheme.typography.labelMedium, color = AbhyasTheme.colors.success, maxLines = 1)
         }
     }
 }

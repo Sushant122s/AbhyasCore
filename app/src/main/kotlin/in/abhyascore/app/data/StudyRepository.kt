@@ -7,9 +7,33 @@ import `in`.abhyascore.core.database.LocalBackupManager
 import `in`.abhyascore.core.database.entities.*
 import `in`.abhyascore.domain.engines.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.UUID
+
+@Serializable
+data class MockSectionSummaryDto(
+    val sectionId: String,
+    val sectionName: String,
+    val totalQuestions: Int,
+    val correct: Int,
+    val incorrect: Int,
+    val unattempted: Int,
+    val score: Double,
+    val maxMarks: Double
+)
+
+@Serializable
+data class MockResultAnalysisDto(
+    val limitationNotice: String,
+    val totalTimeMs: Long,
+    val sectionBreakdown: List<MockSectionSummaryDto> = emptyList(),
+    val topicWeaknessCounts: Map<String, Int> = emptyMap(),
+    val archetypeMistakeCounts: Map<String, Int> = emptyMap(),
+    val difficultyMistakeCounts: Map<String, Int> = emptyMap(),
+    val mistakeCategoryCounts: Map<String, Int> = emptyMap()
+)
 
 data class QuestionWithOptions(
     val question: QuestionEntity,
@@ -77,6 +101,10 @@ class StudyRepository(
     fun observeDownloadTasks(): Flow<List<DownloadTaskEntity>> = studentDao.observeDownloadTasks()
 
     suspend fun getExamRules(examId: String): List<ExamRuleEntity> = contentDao.getExamRules(examId)
+
+    suspend fun getAllPrerequisitesMap(): Map<String, List<String>> =
+        contentDao.getAllPrerequisites()
+            .groupBy({ it.conceptId }, { it.prerequisiteConceptId })
 
     suspend fun getConceptDetail(conceptId: String, quizSize: Int): ConceptDetailBundle? {
         val concept = contentDao.getConcept(conceptId) ?: return null
@@ -302,14 +330,20 @@ class StudyRepository(
 
     suspend fun deleteNote(noteId: String) = studentDao.deleteNote(noteId)
 
-    suspend fun submitDispute(targetType: String, targetId: String, issueType: DisputeIssueType, description: String) {
+    suspend fun submitDispute(
+        targetType: String,
+        targetId: String,
+        issueType: DisputeIssueType,
+        description: String,
+        contentVersion: String = "unknown"
+    ) {
         studentDao.upsertDispute(
             ContentDisputeEntity(
                 disputeId = UUID.randomUUID().toString(),
                 profileId = defaultProfileId,
                 targetType = targetType,
                 targetId = targetId,
-                contentVersion = "0.1.0-draft",
+                contentVersion = contentVersion,
                 issueType = issueType.name,
                 description = description.trim(),
                 status = "QUEUED_OFFLINE",
@@ -387,7 +421,8 @@ class StudyRepository(
             completedAt = null
         )
         val tqs = pool.mapIndexed { idx, q ->
-            TestQuestionEntity(sessionId, q.questionId, q.contentVersion, 0, idx, null, false, idx == 0, 0L)
+            val secIdx = resolveSectionIndexForSubject(q.subjectId, rules)
+            TestQuestionEntity(sessionId, q.questionId, q.contentVersion, secIdx, idx, null, false, idx == 0, 0L)
         }
         database.withTransaction {
             studentDao.upsertTestSession(session)
@@ -395,6 +430,26 @@ class StudyRepository(
         }
         val bundled = pool.map { QuestionWithOptions(it, contentDao.getOptionsForQuestion(it.questionId)) }
         return session to bundled
+    }
+
+    private fun resolveSectionIndexForSubject(subjectId: String, rules: List<ExamRuleEntity>): Int {
+        if (rules.isEmpty()) return 0
+        val sub = subjectId.lowercase()
+        val matched = rules.indexOfFirst { rule ->
+            val key = "${rule.sectionId} ${rule.sectionName}".lowercase()
+            when {
+                sub.contains("quant") || sub.contains("math") -> key.contains("quant") || key.contains("math") || key.contains("aptitude")
+                sub.contains("polity") || sub.contains("awareness") || sub.contains("gk") || sub.contains("general") ->
+                    key.contains("awareness") || key.contains("general") || key.contains("gk") || key.contains("polity")
+                sub.contains("reason") || sub.contains("logic") -> key.contains("reason") || key.contains("intelligence")
+                sub.contains("eng") -> key.contains("eng") || key.contains("comprehension")
+                sub.contains("bio") -> key.contains("bio")
+                sub.contains("phys") -> key.contains("phys")
+                sub.contains("chem") -> key.contains("chem")
+                else -> false
+            }
+        }
+        return if (matched >= 0) matched else 0
     }
 
     suspend fun getSavedMockAnswers(sessionId: String): Map<String, String> =
@@ -405,15 +460,61 @@ class StudyRepository(
     suspend fun getSavedMockFlags(sessionId: String): Set<String> =
         studentDao.getTestQuestions(sessionId).filter { it.markedForReview }.map { it.questionId }.toSet()
 
-    suspend fun persistMockSelection(session: TestSessionEntity, questionId: String, selectedOptionId: String?, markedForReview: Boolean, remainingSeconds: Long) {
+    suspend fun persistMockSelection(
+        session: TestSessionEntity,
+        questionId: String,
+        selectedOptionId: String?,
+        markedForReview: Boolean,
+        remainingSeconds: Long,
+        timeSpentDeltaMs: Long = 0L,
+        currentSectionIndex: Int = session.currentSectionIndex,
+        currentQuestionIndex: Int = session.currentQuestionIndex
+    ) {
         val now = clock.nowEpochMillis()
         val existingList = studentDao.getTestQuestions(session.sessionId)
         val target = existingList.firstOrNull { it.questionId == questionId } ?: return
         database.withTransaction {
             studentDao.upsertTestQuestions(
-                listOf(target.copy(selectedOptionId = selectedOptionId, markedForReview = markedForReview, visited = true))
+                listOf(
+                    target.copy(
+                        selectedOptionId = selectedOptionId,
+                        markedForReview = markedForReview,
+                        visited = true,
+                        timeSpentMs = (target.timeSpentMs + timeSpentDeltaMs.coerceAtLeast(0L)).coerceAtLeast(0L)
+                    )
+                )
             )
-            studentDao.upsertTestSession(session.copy(remainingSeconds = remainingSeconds, updatedAt = now))
+            studentDao.upsertTestSession(
+                session.copy(
+                    currentSectionIndex = currentSectionIndex,
+                    currentQuestionIndex = currentQuestionIndex,
+                    remainingSeconds = remainingSeconds.coerceAtLeast(0L),
+                    updatedAt = now
+                )
+            )
+        }
+    }
+
+    suspend fun persistMockTimerTick(
+        session: TestSessionEntity,
+        remainingSeconds: Long,
+        activeQuestionId: String?,
+        elapsedDeltaMs: Long
+    ) {
+        val now = clock.nowEpochMillis()
+        database.withTransaction {
+            if (activeQuestionId != null && elapsedDeltaMs > 0L) {
+                val target = studentDao.getTestQuestions(session.sessionId)
+                    .firstOrNull { it.questionId == activeQuestionId }
+                if (target != null) {
+                    studentDao.upsertTestQuestions(
+                        listOf(target.copy(visited = true, timeSpentMs = target.timeSpentMs + elapsedDeltaMs))
+                    )
+                }
+            }
+            studentDao.upsertTestSession(
+                session.copy(remainingSeconds = remainingSeconds.coerceAtLeast(0L), updatedAt = now)
+            )
         }
     }
 
@@ -430,9 +531,10 @@ class StudyRepository(
         val savedQs = studentDao.getTestQuestions(session.sessionId)
         val gradedInputs = savedQs.mapNotNull { tq ->
             val q = contentDao.getQuestion(tq.questionId) ?: return@mapNotNull null
+            val sectionId = rules.getOrNull(tq.sectionIndex)?.sectionId ?: defaultSectionId
             GradedItemInput(
                 questionId = q.questionId,
-                sectionId = defaultSectionId,
+                sectionId = sectionId,
                 conceptId = q.conceptId,
                 archetype = q.archetype,
                 difficultyLevel = q.difficultyLevel,
@@ -442,6 +544,20 @@ class StudyRepository(
             )
         }
         val scoreRes = ExamEngine.scoreAttempt(rules, gradedInputs)
+        val analysisPayload = MockResultAnalysisDto(
+            limitationNotice = scoreRes.limitationNotice,
+            totalTimeMs = scoreRes.totalTimeMs,
+            sectionBreakdown = scoreRes.sectionBreakdown.map {
+                MockSectionSummaryDto(
+                    it.sectionId, it.sectionName, it.totalQuestions,
+                    it.correct, it.incorrect, it.unattempted, it.score, it.maxMarks
+                )
+            },
+            topicWeaknessCounts = scoreRes.topicWeaknessCounts,
+            archetypeMistakeCounts = scoreRes.archetypeMistakeCounts,
+            difficultyMistakeCounts = scoreRes.difficultyMistakeCounts.mapKeys { (k, _) -> k.toString() },
+            mistakeCategoryCounts = scoreRes.mistakeCategoryCounts
+        )
         val resultEntity = TestResultEntity(
             sessionId = session.sessionId,
             profileId = defaultProfileId,
@@ -453,7 +569,7 @@ class StudyRepository(
             unattemptedCount = scoreRes.unattemptedCount,
             accuracyPct = scoreRes.accuracyPct,
             attemptRatePct = scoreRes.attemptRatePct,
-            analysisJson = scoreRes.limitationNotice,
+            analysisJson = json.encodeToString(analysisPayload),
             completedAt = now
         )
         database.withTransaction {

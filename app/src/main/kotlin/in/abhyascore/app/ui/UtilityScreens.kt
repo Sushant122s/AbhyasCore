@@ -183,6 +183,16 @@ fun ExamSelectorScreen(exams: List<ExamEntity>, activeExamId: String, onSelect: 
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        val ruleMeta = buildString {
+                            append(e.verificationStatus.replace("_", " "))
+                            if (e.lastVerifiedAt.isNotBlank()) append(" · Checked ${e.lastVerifiedAt}")
+                            if (e.validUntil.isNotBlank()) append(" · Valid until ${e.validUntil}")
+                        }
+                        Text(
+                            ruleMeta,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (e.verificationStatus == "VERIFIED_OFFICIAL") AbhyasTheme.colors.success else AbhyasTheme.colors.warningText
+                        )
                     }
                     if (e.examId == activeExamId) StatusPill("Active", MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
                 }
@@ -324,7 +334,12 @@ fun PackManagerScreen(packs: List<InstalledPackEntity>) {
                 Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(p.title, style = MaterialTheme.typography.titleMedium)
                     Text("${p.conceptCount} concepts · ${p.questionCount} questions · v${p.version}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    StatusPill(p.approvalStatus, containerColor = AbhyasWarningBg, contentColor = AbhyasWarningText)
+                    Text(
+                        "Signature: ${p.signatureStatus} · SHA-256: ${p.sha256.take(12).ifBlank { "missing" }}…",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    StatusPill(p.approvalStatus, containerColor = AbhyasTheme.colors.warningBg, contentColor = AbhyasTheme.colors.warningText)
                 }
             }
         }
@@ -336,6 +351,8 @@ fun UpdateCentreScreen(
     packs: List<InstalledPackEntity>,
     downloadTasks: List<DownloadTaskEntity>,
     updateHistory: List<UpdateHistoryEntity>,
+    appVersionName: String,
+    appVersionCode: Int,
     hasTrustedKey: Boolean,
     contentUrlConfigured: Boolean,
     appUrlConfigured: Boolean,
@@ -361,7 +378,7 @@ fun UpdateCentreScreen(
                 Column(Modifier.padding(AbhyasSpacing.md), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("App Version", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "v0.1.0-alpha (build 1) · ${if (appUrlConfigured) "HTTPS release URL set" else "No remote release URL set"}",
+                        "v$appVersionName (build $appVersionCode) · ${if (appUrlConfigured) "HTTPS release URL set" else "No remote release URL set"}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -473,8 +490,8 @@ fun HistoryScreen(attempts: List<AttemptEntity>, testResults: List<TestResultEnt
                     Text(a.questionId, style = MaterialTheme.typography.bodyMedium)
                     StatusPill(
                         if (a.isCorrect) "Correct" else "Wrong",
-                        containerColor = if (a.isCorrect) AbhyasSuccessBg else AbhyasErrorBg,
-                        contentColor = if (a.isCorrect) AbhyasSuccess else AbhyasError
+                        containerColor = if (a.isCorrect) AbhyasTheme.colors.successBg else AbhyasTheme.colors.errorBg,
+                        contentColor = if (a.isCorrect) AbhyasTheme.colors.success else AbhyasTheme.colors.error
                     )
                 }
             }
@@ -553,12 +570,15 @@ fun BackupScreen(repo: StudyRepository, onMessage: (String) -> Unit) {
             }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Create backup") }
         }
         item { OutlinedTextField(value = jsonText, onValueChange = { jsonText = it }, label = { Text("Backup data (JSON)") }, modifier = Modifier.fillMaxWidth(), minLines = 5) }
-        preview?.let { item { Text(it, style = MaterialTheme.typography.bodyMedium, color = AbhyasSuccess) } }
+        preview?.let { item { Text(it, style = MaterialTheme.typography.bodyMedium, color = AbhyasTheme.colors.success) } }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
                     when (val v = repo.validateBackupJson(jsonText)) {
-                        is AppResult.Success -> preview = "Valid: ${v.data.payload.attemptCount} attempts, ${v.data.payload.noteCount} notes."
+                        is AppResult.Success -> {
+                            val p = v.data.payload
+                            preview = "Valid v${v.data.backupSchemaVersion}: ${p.attemptCount} attempts, ${p.noteCount} notes, ${p.bookmarkCount} bookmarks, ${p.mistakeCount} mistakes, ${p.revisionScheduleCount} schedules, ${p.testSessionCount} mock sessions, ${p.disputeCount} reports."
+                        }
                         is AppResult.Failure -> preview = "Invalid file: ${v.error.message}"
                     }
                 }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Check") }
@@ -627,7 +647,7 @@ fun SettingsScreen(
         }
         item {
             OutlinedButton(onClick = { confirmClear = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Clear all local progress", color = AbhyasError)
+                Text("Clear all local progress", color = AbhyasTheme.colors.error)
             }
         }
     }
@@ -637,7 +657,7 @@ fun SettingsScreen(
             onDismissRequest = { confirmClear = false },
             title = { Text("Clear all local progress?") },
             text = { Text("This deletes attempts, notes, bookmarks, and revision history. Consider making a backup first.") },
-            confirmButton = { TextButton(onClick = { onClearData(); confirmClear = false }) { Text("Clear", color = AbhyasError) } },
+            confirmButton = { TextButton(onClick = { onClearData(); confirmClear = false }) { Text("Clear", color = AbhyasTheme.colors.error) } },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } }
         )
     }

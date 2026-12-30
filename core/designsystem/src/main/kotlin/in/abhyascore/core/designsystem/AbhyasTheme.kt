@@ -6,6 +6,10 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -110,14 +114,58 @@ private val AbhyasTypography = Typography(
     labelMedium = TextStyle(fontSize = 12.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
 )
 
+@Immutable
+data class AbhyasSemanticColors(
+    val success: Color,
+    val successBg: Color,
+    val warningBg: Color,
+    val warningBorder: Color,
+    val warningText: Color,
+    val error: Color,
+    val errorBg: Color
+)
+
+private val LightSemanticColors = AbhyasSemanticColors(
+    success = AbhyasSuccess,
+    successBg = AbhyasSuccessBg,
+    warningBg = AbhyasWarningBg,
+    warningBorder = AbhyasWarningBorder,
+    warningText = AbhyasWarningText,
+    error = AbhyasError,
+    errorBg = AbhyasErrorBg
+)
+
+private val DarkSemanticColors = AbhyasSemanticColors(
+    success = Color(0xFF6EE7A0),
+    successBg = Color(0xFF143322),
+    warningBg = Color(0xFF332510),
+    warningBorder = Color(0xFFE0A64A),
+    warningText = Color(0xFFF5C77E),
+    error = Color(0xFFF58C84),
+    errorBg = Color(0xFF3C1A18)
+)
+
+private val LocalAbhyasSemanticColors = staticCompositionLocalOf { LightSemanticColors }
+
+object AbhyasTheme {
+    val colors: AbhyasSemanticColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalAbhyasSemanticColors.current
+}
+
 @Composable
 fun AbhyasTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = AbhyasTypography,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalAbhyasSemanticColors provides if (darkTheme) DarkSemanticColors else LightSemanticColors
+    ) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColors else LightColors,
+            typography = AbhyasTypography,
+            content = content
+        )
+    }
 }

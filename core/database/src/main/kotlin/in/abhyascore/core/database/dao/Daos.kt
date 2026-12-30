@@ -81,6 +81,9 @@ interface ContentDao {
     @Query("SELECT prerequisite_concept_id FROM concept_prerequisites WHERE concept_id = :conceptId")
     suspend fun getPrerequisiteIds(conceptId: String): List<String>
 
+    @Query("SELECT * FROM concept_prerequisites")
+    suspend fun getAllPrerequisites(): List<ConceptPrerequisiteEntity>
+
     @Query("SELECT * FROM questions WHERE exam_id = :examId")
     fun observeQuestionsForExam(examId: String): Flow<List<QuestionEntity>>
 

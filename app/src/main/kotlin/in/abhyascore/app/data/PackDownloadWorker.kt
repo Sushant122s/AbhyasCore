@@ -2,6 +2,7 @@ package `in`.abhyascore.app.data
 
 import android.content.Context
 import androidx.work.*
+import `in`.abhyascore.app.AbhyasCoreApp
 import `in`.abhyascore.core.common.AppResult
 import `in`.abhyascore.core.content.ResumableFileDownloader
 import `in`.abhyascore.core.content.SafePackUnpacker
@@ -28,7 +29,9 @@ class PackDownloadWorker(
         val sha256 = inputData.getString(KEY_SHA256) ?: ""
         val totalBytes = inputData.getLong(KEY_TOTAL_BYTES, 0L)
 
-        val db = AbhyasDatabase.create(applicationContext)
+        // Reuse singleton AppContainer database instead of opening a duplicate Room instance.
+        val db = (applicationContext as? AbhyasCoreApp)?.container?.database
+            ?: AbhyasDatabase.create(applicationContext)
         val studentDao = db.studentDao()
         val downloadsDir = File(applicationContext.filesDir, "pack_downloads/$packId")
         val stagingDir = File(applicationContext.filesDir, "packs_staging/${packId}_$version")

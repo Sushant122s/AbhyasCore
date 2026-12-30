@@ -1,5 +1,6 @@
 package `in`.abhyascore.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -11,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import `in`.abhyascore.app.AppContainer
+import `in`.abhyascore.app.BuildConfig
 import `in`.abhyascore.app.data.UserPreferences
 import `in`.abhyascore.core.common.*
 import `in`.abhyascore.core.designsystem.*
@@ -59,6 +61,8 @@ fun AbhyasRootApp(
     var currentScreen by remember { mutableStateOf<Screen>(Screen.Home) }
     val backStack = remember { mutableStateListOf<Screen>() }
     val snackbarHostState = remember { SnackbarHostState() }
+    var prerequisitesMap by remember { mutableStateOf<Map<String, List<String>>>(emptyMap()) }
+    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     fun navigateTo(screen: Screen, clearStack: Boolean = false) {
         if (clearStack) {
@@ -81,10 +85,18 @@ fun AbhyasRootApp(
         isSeeding = true
         repo.ensureDefaultProfile()
         when (val res = container.bundledContentLoader.ensureSeeded()) {
-            is AppResult.Success -> seedError = null
+            is AppResult.Success -> {
+                seedError = null
+                prerequisitesMap = repo.getAllPrerequisitesMap()
+            }
             is AppResult.Failure -> seedError = res.error.message
         }
+        nowMillis = System.currentTimeMillis()
         isSeeding = false
+    }
+
+    LaunchedEffect(currentScreen) {
+        nowMillis = System.currentTimeMillis()
     }
 
     val strings = remember(prefs.language) { AppStrings.forLanguage(prefs.language) }
@@ -112,12 +124,11 @@ fun AbhyasRootApp(
     val progressById = remember(progressList) { progressList.associateBy { it.conceptId } }
     val attemptedConceptIds = remember(attempts) { attempts.map { it.conceptId }.toSet() }
 
-    val nowMillis = remember(schedules.size, attempts.size) { System.currentTimeMillis() }
     val dueRevisionsCount = remember(schedules, nowMillis) { schedules.count { it.dueAt <= nowMillis } }
     val unresolvedMistakesCount = remember(mistakes) { mistakes.count { !it.resolved } }
 
     val adaptivePlan = remember(
-        concepts, progressById, attemptedConceptIds, dueRevisionsCount,
+        concepts, progressById, attemptedConceptIds, prerequisitesMap, dueRevisionsCount,
         unresolvedMistakesCount, prefs.lastOpenedConceptId, prefs.dailyStudyMinutes, prefs.adaptiveFeedback
     ) {
         val snapshots = concepts.map { c ->
@@ -134,7 +145,8 @@ fun AbhyasRootApp(
                 masteryScore = p?.masteryScore ?: 0.0,
                 repeatedMistakeCount = p?.repeatedMistakeCount ?: 0,
                 unseenAccuracyPct = p?.unseenAccuracyPct ?: 0.0,
-                hasAttempts = c.conceptId in attemptedConceptIds
+                hasAttempts = c.conceptId in attemptedConceptIds,
+                prerequisiteIds = prerequisitesMap[c.conceptId].orEmpty()
             )
         }
         AdaptiveRecommendationEngine.buildDailyPlan(
@@ -192,6 +204,10 @@ fun AbhyasRootApp(
     }
 
     val isTopLevel = currentScreen in setOf(Screen.Home, Screen.Learn, Screen.Practice, Screen.Revise, Screen.Profile)
+
+    BackHandler(enabled = !isTopLevel || backStack.isNotEmpty()) {
+        navigateBack()
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -278,8 +294,6 @@ fun AbhyasRootApp(
                     },
                     onOpenLearn = { navigateTo(Screen.Learn, clearStack = true) },
                     onOpenRevision = { navigateTo(Screen.Revise, clearStack = true) },
-                    onOpenMistakes = { navigateTo(Screen.Mistakes) },
-                    onOpenPracticeMode = { mode -> navigateTo(Screen.PracticeSession(mode)) },
                     onPlanTaskClick = { task ->
                         when (task.actionType) {
                             StudyPlanActionType.REVISE_DUE -> navigateTo(Screen.Revise, clearStack = true)
@@ -395,6 +409,7 @@ fun AbhyasRootApp(
                     strings = strings,
                     schedules = schedules,
                     concepts = concepts,
+                    nowMillis = nowMillis,
                     repo = repo,
                     onOpenConcept = { navigateTo(Screen.ConceptDetail(it)) },
                     onOpenVault = { navigateTo(Screen.Vault) },
@@ -461,14 +476,16 @@ fun AbhyasRootApp(
                     packs = packs,
                     downloadTasks = downloadTasks,
                     updateHistory = updateHistory,
-                    hasTrustedKey = false,
+                    appVersionName = BuildConfig.VERSION_NAME,
+                    appVersionCode = BuildConfig.VERSION_CODE,
+                    hasTrustedKey = container.hasTrustedOtaKey,
                     contentUrlConfigured = container.contentCatalogManifestUrl.isNotBlank(),
                     appUrlConfigured = container.appReleaseManifestUrl.isNotBlank(),
                     onCheckContent = {
                         scope.launch {
                             val res = container.contentManifestClient.fetchAndVerifyCatalog(
                                 manifestUrl = container.contentCatalogManifestUrl,
-                                appVersionCode = 1,
+                                appVersionCode = BuildConfig.VERSION_CODE,
                                 supportedSchemaVersion = 1,
                                 installedVersions = packs.associate { it.packId to it.versionCode },
                                 nowEpochMillis = System.currentTimeMillis()
@@ -485,7 +502,7 @@ fun AbhyasRootApp(
                             when (res) {
                                 is AppResult.Success -> {
                                     val info = res.data
-                                    if (container.appReleaseClient.isUpdateAvailable(1, info)) {
+                                    if (container.appReleaseClient.isUpdateAvailable(BuildConfig.VERSION_CODE, info)) {
                                         showMessage("Update available: ${info.latestVersionName}")
                                     } else {
                                         showMessage("You are on the latest version.")
@@ -512,7 +529,10 @@ fun AbhyasRootApp(
                     disputes = disputes,
                     onSubmit = { type, targetId, desc ->
                         scope.launch {
-                            repo.submitDispute("ITEM", targetId, type, desc)
+                            val packVer = packs.firstOrNull { it.examId == prefs.activeExamId }?.version
+                                ?: packs.firstOrNull()?.version
+                                ?: "unknown"
+                            repo.submitDispute("ITEM", targetId, type, desc, contentVersion = packVer)
                             showMessage("Report saved offline for review")
                         }
                     }

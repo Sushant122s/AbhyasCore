@@ -76,8 +76,6 @@ class UiRedesignComposeTest {
                     onOpenConcept = { openedConceptId = it },
                     onOpenLearn = {},
                     onOpenRevision = {},
-                    onOpenMistakes = {},
-                    onOpenPracticeMode = {},
                     onPlanTaskClick = {}
                 )
             }
@@ -107,8 +105,6 @@ class UiRedesignComposeTest {
                     onOpenConcept = {},
                     onOpenLearn = {},
                     onOpenRevision = {},
-                    onOpenMistakes = {},
-                    onOpenPracticeMode = {},
                     onPlanTaskClick = {}
                 )
             }
@@ -229,5 +225,51 @@ class UiRedesignComposeTest {
         assertEquals(-1, switchedTo) // locked section must ignore click
         composeRule.onNodeWithContentDescription("OMR bubble B").performClick()
         assertEquals("B", marked)
+    }
+
+    @Test
+    fun examSelectorAndPackManagerRestoreHonestMetadataAndDarkSemanticColors() {
+        var darkWarningBgHex = ""
+        val samplePack = InstalledPackEntity(
+            packId = "ssc_cgl_t1_vertical_slice_draft",
+            examId = "ssc_cgl_t1",
+            subjectId = "mixed",
+            title = "SSC CGL Vertical Slice Draft",
+            version = "0.1.0",
+            versionCode = 1,
+            schemaVersion = 1,
+            language = "en",
+            sizeBytes = 388823L,
+            sha256 = "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+            signatureStatus = "BUNDLED_DRAFT_UNSIGNED",
+            approvalStatus = "DRAFT",
+            expertReviewStatus = "PENDING",
+            conceptCount = 24,
+            questionCount = 160,
+            previousVersion = null,
+            installedAt = 100L,
+            status = "INSTALLED_BUNDLED_DEMO"
+        )
+        composeRule.setContent {
+            AbhyasTheme(darkTheme = true) {
+                val c = AbhyasTheme.colors.warningBg
+                darkWarningBgHex = "%02X%02X%02X".format((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt())
+                androidx.compose.foundation.layout.Column {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = androidx.compose.ui.Modifier.weight(1f)
+                    ) {
+                        ExamSelectorScreen(exams = listOf(sampleExam), activeExamId = "ssc_cgl_t1", onSelect = {})
+                    }
+                    androidx.compose.foundation.layout.Box(
+                        modifier = androidx.compose.ui.Modifier.weight(1f)
+                    ) {
+                        PackManagerScreen(packs = listOf(samplePack))
+                    }
+                }
+            }
+        }
+        composeRule.onNodeWithText("VERIFIED OFFICIAL · Checked 2026-12-29 · Valid until 2027-06-30").assertIsDisplayed()
+        composeRule.onNodeWithText("Signature: BUNDLED_DRAFT_UNSIGNED · SHA-256: abcdef123456…").assertIsDisplayed()
+        assertEquals("332510", darkWarningBgHex)
     }
 }
