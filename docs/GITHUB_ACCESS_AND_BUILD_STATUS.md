@@ -1,6 +1,6 @@
 # GitHub Access & Cloud Build Status — AbhyasCore
 
-**Last Verified:** 2026-12-29
+**Last Verified:** 2026-12-30
 
 ## 1. Repository Verification
 
@@ -12,32 +12,38 @@
 | Default Branch | `main` |
 | Preserved Root Commit SHA | `b6630a55a9ee756043c0a2fb9b458e00a4dba8dc` (`b6630a5`) |
 | Pre-Redesign Backup Branch | `backup/pre-ui-redesign` (`0371ac4`) |
-| Latest Verified Build Commit SHA | `4435da582716c9a25edfd7832c0c4040c7da7851` (`4435da5`) |
+| Latest Verified Build Commit SHA | `ed521a7bb1b61fd7885efead283b80e93ec6d7d2` (`ed521a7`) |
 
 ## 2. ChatGPT & Public Audit Access
 
-- Because `Sushant122s/AbhyasCore` is now **`PUBLIC`**, ChatGPT and reviewers can inspect source files, commits, branches, docs, and GitHub Actions runs directly via the public repository URL.
-- Standard GitHub-hosted Actions runners are **unlimited free** on public repositories.
-- **Critical reminder:** Never commit signing keys (`.jks`/`.keystore`), passwords, API keys, or private OTA signing keys to a public repository.
+- Because `Sushant122s/AbhyasCore` is **`PUBLIC`**, reviewers and ChatGPT can inspect source files, commits, branches, docs, and GitHub Actions runs directly via the public repository URL.
+- **Critical reminder:** Never commit signing keys (`.jks`/`.keystore`/`.p12`/`.pem`/`.key`), passwords, API keys, `.env`, or private OTA signing keys to this repository.
 
-## 3. Latest Verified Cloud CI Run (`4435da5`)
+## 3. Latest Verified Cloud CI Run (`ed521a7`)
 
-- **Workflow Run:** `https://github.com/Sushant122s/AbhyasCore/actions/runs/52470401361`
-- **Overall Result:** **`SUCCESS` (`CI5_EXIT=0`)**
+- **Workflow Run:** `https://github.com/Sushant122s/AbhyasCore/actions/runs/52797377816`
+- **Overall Result:** **`SUCCESS`**
 - **Jobs:**
-  - `Content Schema & Math Validation` (`7s`): **`SUCCESS`** (validator unit tests + draft pack + registry + **explicit production rejection gate**)
-  - `Unit Tests, Lint & APK Build` (`4m58s`): **`SUCCESS`**
-    - `:domain:engines`: **`12/12` passed (`0.146s`)**
-    - `:core:content`: **`3/3` passed (`0.068s`)**
-    - `:app` (`UiRedesignComposeTest`, Robolectric SDK 35 Compose UI): **`5/5` passed (`10.323s`)**
+  - `Content Schema & Math Validation` (`6s`): **`SUCCESS`** (`12/12` Python tests in `0.087s`, `--verify-checksums`, `--assets-mirror`, `exams.json` parity, production DRAFT-rejection gate PASS)
+  - `Unit Tests, Lint & APK Build` (`4m28s`): **`SUCCESS`**
+    - `:core:common:test`: **`4/4` passed**
+    - `:domain:engines:test`: **`15/15` passed**
+    - `:core:content:testDebugUnitTest`: **`10/10` passed**
+    - `:app:testDebugUnitTest`: **`13/13` passed**
+    - **Total Automated Tests:** **`54/54` passed (`0` failures, `0` ignored)**
     - `:app:lintDebug` (`abortOnError = true`): **`0` errors, `52` warnings**
     - `:app:assembleDebug` & `:app:assembleRelease` (unsigned): **`SUCCESS`**
 
-## 4. APK & Report Artifacts (Run `52470401361`)
+## 4. APK Checksums (Run `52797377816`)
 
-| APK Class | Artifact Name / ID | Size | SHA-256 | Status |
-| :--- | :--- | ---: | :--- | :--- |
-| **1. Debug APK** (testing only) | `abhyascore-debug-apk` (`18123252391`) | `18,998,190` B | `be935dc82bf4a16f6b6937f8db8570d0a0a69e4cbd0f29f534a35b2491e1aad0` | Build-verified, debug-signed; **not yet device-verified** |
-| **2. Unsigned Release APK** | `abhyascore-release-apk` (`18124101241`) | `12,399,258` B | `cdb31079c74206195fe3a7de38efa8385f9a4565f090bc53eb0fa41ed68f29b3` | Build-verified, **UNSIGNED** (not production-ready) |
-| **3. Properly Signed Production Release APK** | *Not built* | — | — | **BLOCKED** (permanent offline keystore not configured) |
-| **CI Reports Artifact** | `abhyascore-ci-reports` (`18123731329`) | `48,180` B | — | Contains `apk-sha256.txt`, lint XML/HTML, and JUnit HTML reports |
+| APK Class | File | SHA-256 | Status |
+| :--- | :--- | :--- | :--- |
+| **1. Debug APK** (testing only) | `app/build/outputs/apk/debug/app-debug.apk` | `1005d062cd955faafd72a4c650bcfaab0e7898021d1ec8c61b167855aecb282d` | Build-verified, debug-signed; **not yet device-verified** |
+| **2. Unsigned Release APK** | `app/build/outputs/apk/release/app-release-unsigned.apk` | `554bb5db7efa9eee0d0bb0fae57bcb305d06ede15cbabfd8674d8d9412849f4c` | Build-verified, **UNSIGNED** (not production-ready) |
+| **3. Properly Signed Production Release APK** | *Not built* | — | **BLOCKED** (permanent offline keystore not configured) |
+
+## 5. Earlier Milestone CI History
+- `1236db1` (P0 fixes): Run `52794571007` — **`SUCCESS`** (`48/48` tests, `0` lint errors)
+- `b7ba663` (CBT/OMR + tests): Run `52507074664` — **`SUCCESS`** (`35/35` tests, `0` lint errors)
+- `0ed8ab7` (OTA clients): Run `52505545530` — **`SUCCESS`** (`29/29` tests)
+- `4435da5` (UI redesign v2): Run `52470401361` — **`SUCCESS`** (`25/25` tests)

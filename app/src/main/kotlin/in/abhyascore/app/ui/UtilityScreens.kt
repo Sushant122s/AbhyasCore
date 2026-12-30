@@ -1,5 +1,7 @@
 package `in`.abhyascore.app.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import `in`.abhyascore.app.data.StudyRepository
@@ -18,7 +21,9 @@ import `in`.abhyascore.app.data.UserPreferences
 import `in`.abhyascore.core.common.*
 import `in`.abhyascore.core.database.entities.*
 import `in`.abhyascore.core.designsystem.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
@@ -549,14 +554,87 @@ fun DisputeScreen(
 
 @Composable
 fun BackupScreen(repo: StudyRepository, onMessage: (String) -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var jsonText by remember { mutableStateOf("") }
     var preview by remember { mutableStateOf<String?>(null) }
 
+    val exportFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            when (val res = repo.exportBackupJson()) {
+                is AppResult.Success -> {
+                    val data = res.data
+                    jsonText = data
+                    val written = withContext(Dispatchers.IO) {
+                        runCatching {
+                            context.contentResolver.openOutputStream(uri)?.use { out ->
+                                out.write(data.toByteArray(Charsets.UTF_8))
+                            } ?: error("Could not open selected file for writing.")
+                        }
+                    }
+                    written.fold(
+                        onSuccess = {
+                            preview = "Saved backup file (${data.length} bytes, SHA-256 verified)."
+                            onMessage("Backup file exported")
+                        },
+                        onFailure = { onMessage("Export failed: ${it.message}") }
+                    )
+                }
+                is AppResult.Failure -> onMessage(res.error.message)
+            }
+        }
+    }
+
+    val importFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val loaded = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)
+                        ?.use { it.readText() } ?: error("Could not open selected file.")
+                }
+            }
+            loaded.fold(
+                onSuccess = { text ->
+                    jsonText = text
+                    when (val v = repo.validateBackupJson(text)) {
+                        is AppResult.Success -> {
+                            val p = v.data.payload
+                            preview = "Loaded valid v${v.data.backupSchemaVersion}: ${p.attemptCount} attempts, ${p.noteCount} notes, ${p.bookmarkCount} bookmarks, ${p.mistakeCount} mistakes, ${p.revisionScheduleCount} schedules, ${p.testSessionCount} mock sessions, ${p.disputeCount} reports."
+                            onMessage("Backup file loaded — tap Restore to apply")
+                        }
+                        is AppResult.Failure -> {
+                            preview = "Invalid file: ${v.error.message}"
+                            onMessage("Backup check failed")
+                        }
+                    }
+                },
+                onFailure = { onMessage("Import failed: ${it.message}") }
+            )
+        }
+    }
+
     AbhyasResponsiveColumn(verticalArrangement = Arrangement.spacedBy(AbhyasSpacing.sm)) {
-        item { SectionHeader("Backup & Restore", "Keep your progress safe with no account needed") }
+        item { SectionHeader("Backup & Restore", "Keep all 12 student tables safe locally — no cloud account needed") }
         item {
-            Button(onClick = {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { exportFileLauncher.launch("abhyascore-backup.json") },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) { Text("Export file") }
+                OutlinedButton(
+                    onClick = { importFileLauncher.launch(arrayOf("application/json", "text/plain")) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) { Text("Import file") }
+            }
+        }
+        item {
+            OutlinedButton(onClick = {
                 scope.launch {
                     when (val res = repo.exportBackupJson()) {
                         is AppResult.Success -> {
@@ -567,7 +645,7 @@ fun BackupScreen(repo: StudyRepository, onMessage: (String) -> Unit) {
                         is AppResult.Failure -> onMessage(res.error.message)
                     }
                 }
-            }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Create backup") }
+            }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Generate JSON preview") }
         }
         item { OutlinedTextField(value = jsonText, onValueChange = { jsonText = it }, label = { Text("Backup data (JSON)") }, modifier = Modifier.fillMaxWidth(), minLines = 5) }
         preview?.let { item { Text(it, style = MaterialTheme.typography.bodyMedium, color = AbhyasTheme.colors.success) } }

@@ -42,7 +42,7 @@ jobs:
     needs: validate-content
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -51,7 +51,7 @@ jobs:
           gradle-version: '8.11.1'
       - name: Check no signing secrets committed
         run: |
-          if find . -maxdepth 5 \( -name "*.jks" -o -name "*.keystore" -o -name "signing.properties" \) | grep -q .; then
+          if find . -maxdepth 5 \( -name "*.jks" -o -name "*.keystore" -o -name "*.p12" -o -name "*.pem" -o -name "*.key" -o -name "signing.properties" -o -name "secrets.properties" -o -name ".env" \) | grep -q .; then
             echo "ERROR: Signing key/secret file detected in repository!"
             exit 1
           fi
@@ -102,6 +102,7 @@ jobs:
           name: abhyascore-ci-reports
           path: |
             ci-reports/
+            core/database/schemas/
             **/build/reports/tests/
             **/build/reports/lint-results-*.html
             **/build/reports/lint-results-*.xml

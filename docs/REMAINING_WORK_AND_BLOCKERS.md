@@ -1,23 +1,23 @@
 # Remaining Work & Blockers — AbhyasCore
 
-**Last Updated:** 2026-12-29
+**Last Updated:** 2026-12-30
 
 ## 1. Blockers Requiring Founder / External Action
 
 | ID | Blocker | Type | Required Action |
 | :--- | :--- | :--- | :--- |
-| B-01 | **ChatGPT GitHub App Access** | Owner Permission | In GitHub Settings → Applications → Installed GitHub Apps → ChatGPT/OpenAI → Configure → grant access to **`Sushant122s/AbhyasCore`** (keep repo **PRIVATE**). |
-| B-02 | **Permanent Release Signing Keystore** | Security / Credentials | Generate offline per `SIGNING_SETUP_GUIDE.md`; add `ANDROID_KEYSTORE_*` to GitHub Actions Secrets only when ready for signed release testing. Never commit keys or paste into chat. |
-| B-03 | **OTA Manifest Signing Keypair & Static HTTPS Hosting** | Security / Infra | Generate separate ECDSA P-256 keypair offline; embed public key with `keyId`; select free/approved static HTTPS host before enabling live remote OTA checks. |
-| B-04 | **Subject-Expert Review of Draft Content** | Content Quality | All `24` concepts and `160` questions are `DRAFT` / `PENDING`. Engage qualified subject experts before promoting any item through `EXPERT_REVIEWED` → `APPROVED`. |
-| B-05 | **Physical Android Device Testing** | QA | Download `abhyascore-debug-apk` (`18120257540`) from CI run `52460521502`, install on Android phone, test Airplane Mode, mock timer/kill recovery, Hindi/Hinglish switching, backup/restore, and report issues. |
-| B-06 | **Legal & Trademark Review** | Legal | Review India DPDP Act 2023 / Rules 2025 (child consent May 2027), Copyright Act 1957, and trademark clearance for `AbhyasCore` before public launch. |
+| B-01 | **Permanent Release Signing Keystore** | Security / Credentials | Generate offline per `SIGNING_SETUP_GUIDE.md`; add `ANDROID_KEYSTORE_*` to GitHub Actions Secrets only when ready for signed release testing. Never commit keys or paste into chat. |
+| B-02 | **OTA Manifest Signing Keypair & Static HTTPS Hosting** | Security / Infra | Generate separate ECDSA P-256 keypair offline; pin public key with `keyId` in `AppContainer.kt`; choose static HTTPS host before enabling live remote OTA checks. |
+| B-03 | **Subject-Expert Review of Draft Content** | Content Quality | All `24` concepts and `160` questions are `DRAFT` / `PENDING`. Engage qualified subject experts before promoting any item through `EXPERT_REVIEWED` → `APPROVED`. |
+| B-04 | **Physical Android Device Testing (API 24–36)** | QA | Install latest `abhyascore-debug-apk`, test Airplane Mode, API 24/25 compatibility, mock timer/kill recovery, Hindi/Hinglish switching, SAF backup export/import, and TalkBack accessibility. |
+| B-05 | **Legal & Trademark Review** | Legal | Review India DPDP Act 2023 / Rules 2025, Copyright Act 1957, open-source vs proprietary license choice (`LICENSE`), and trademark clearance for `AbhyasCore` before public launch. |
 
-## 2. Engineering Roadmap — Next Safe Autonomous Work
+## 2. Engineering Backlog — Next Safe Autonomous Work
 
-1. **Lint Warning Cleanup:** Inspect and resolve actionable warnings among the `56` non-error lint warnings reported in `lint-results-debug.xml` (e.g., `setup-java@v5` deprecation notice, `Locale` / Compose hygiene).
-2. **Deeper Unit & DB Tests:** Add unit tests for `QuestionEngine` adaptive modes, `LocalBackupManager` checksum mismatch/merge safety, `StudyRepository` attempt/mastery persistence, and Room schema migration tests.
-3. **Exam-Specific Simulator Behavior:** Complete strict **sectional timer lock & auto-advance** UI inside `MockSimulatorScreen` for `SSC CGL Tier-I` (4×15 min locked CBT) plus an explicit **OMR bubble-sheet view** toggle for `NEET UG` (`OMR` format).
-4. **Full Resumable Download Worker:** Wire WorkManager `PackDownloadWorker` with HTTP `Range` resume, Wi-Fi-only constraint check, SHA-256 verification, and `SafePackUnpacker` atomic promotion + rollback test harness.
-5. **Expand Registry Verification & Future Content Packs:** Verify official exam notices for remaining 19 examinations (JEE Main/Advanced, CUET UG/PG, SSC CHSL/MTS/GD, IBPS/SBI, RRB, NDA/CDS, CTET/State TET, BPSC/BSSC) and author original packs gradually behind the `--production` gate.
-6. **Hindi & Hinglish Full Prose Translation:** Complete full Hindi/Hinglish translations of concepts and questions with independent language review tracking.
+1. **Full `PackDownloadWorker` Promote & Room Import Flow:** Wire enqueue/cancel/retry buttons inside `UpdateCentreScreen` & `PackManagerScreen`, verify manifest signature inside worker, call `SafePackUnpacker.promoteAtomically()`, and import unpacked JSON into Zone 1 tables.
+2. **Commit Room `1.json` Schema Snapshot & Migration Tests:** Retrieve `core/database/schemas/` from CI artifact, commit `1.json`, and add automated Room migration tests.
+3. **Encrypted Backup Option:** Optional passphrase-encrypted local backup envelope built on `LocalBackupManager` schema v2.
+4. **R8 / ProGuard Hardening:** Test `isMinifyEnabled = true` and `isShrinkResources = true` on `release` in CI with verified keep rules; evaluate removing unused `navigation-compose` / `lifecycle-viewmodel-compose` dependencies or adopting them.
+5. **Large-Pack Search Scale (1 GB+):** Replace in-memory `getAllConcepts()` / `getAllQuestions()` search scans with SQLite FTS4/FTS5 or paginated queries.
+6. **Lint Warning Reduction:** Clean up remaining `GradleDependency` / `AndroidGradlePluginVersion` warnings (currently `51`–`52` non-error warnings after Android 12+ `data_extraction_rules.xml`).
+7. **Content Quality & Localization Expansion:** Add Hindi/Hinglish prose for all 160 questions & 96 cards, balance option `D`, add Level 5–6 and missing 6 archetypes, tag high-risk Polity/constitutional questions, and verify remaining 19 exams in `exams.json`.

@@ -15,6 +15,11 @@ on:
         description: "Git tag name (e.g. v0.2.0 or v0.2.0-beta-debug)"
         required: true
         type: string
+      publish_github_release:
+        description: "Publish GitHub Release entry after build succeeds"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,6 +38,8 @@ jobs:
           python tools/content_validator.py \
             --pack content-packs/ssc-cgl-vertical-slice \
             --registry content-packs/exam-registry/exams.json \
+            --verify-checksums \
+            --assets-mirror app/src/main/assets/packs/ssc-cgl-vertical-slice \
             --production
       - name: Verify signing secrets present for production-signed mode
         if: inputs.release_mode == 'production-signed'
@@ -44,13 +51,25 @@ jobs:
             echo "ERROR: Production signing secrets missing. Configure ANDROID_KEYSTORE_* per SIGNING_SETUP_GUIDE.md."
             exit 1
           fi
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: Run full test suite & lint gate before production release
+        if: inputs.release_mode == 'production-signed'
+        run: |
+          python -m unittest discover -s tools -p 'test_*.py' -v
+          gradle --no-daemon testDebugUnitTest :core:common:test :domain:engines:test :app:lintDebug
+      - name: Extract version metadata from app/build.gradle.kts
+        id: version
+        run: |
+          VC=$(grep -E '^\s*versionCode\s*=' app/build.gradle.kts | head -n1 | sed -E 's/[^0-9]*([0-9]+).*/\1/')
+          VN=$(grep -E '^\s*versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "code=${VC:-1}" >> "$GITHUB_OUTPUT"
+          echo "name=${VN:-0.1.0-alpha}" >> "$GITHUB_OUTPUT"
       - name: Build Debug Pre-Release APK
         if: inputs.release_mode == 'debug-prerelease'
         run: |
@@ -60,11 +79,11 @@ jobs:
           sha256sum "release-out/AbhyasCore-${{ inputs.tag_name }}.apk" > release-out/SHA256SUMS.txt
           python tools/build_ota_manifest.py app-release \
             --apk "release-out/AbhyasCore-${{ inputs.tag_name }}.apk" \
-            --version-code 1 \
+            --version-code "${{ steps.version.outputs.code }}" \
             --version-name "${{ inputs.tag_name }}" \
-            --min-supported 1 \
+            --min-supported "${{ steps.version.outputs.code }}" \
             --url "https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag_name }}/AbhyasCore-${{ inputs.tag_name }}.apk" \
-            --notes "Debug-signed testing pre-release." \
+            --notes "Debug-signed testing pre-release (built from app versionName ${{ steps.version.outputs.name }})." \
             --prerelease \
             --out release-out/app_release_manifest.json
       - name: Build Production Signed Release APK
@@ -80,6 +99,14 @@ jobs:
           mkdir -p release-out
           cp app/build/outputs/apk/release/app-release.apk "release-out/AbhyasCore-${{ inputs.tag_name }}.apk"
           sha256sum "release-out/AbhyasCore-${{ inputs.tag_name }}.apk" > release-out/SHA256SUMS.txt
+          python tools/build_ota_manifest.py app-release \
+            --apk "release-out/AbhyasCore-${{ inputs.tag_name }}.apk" \
+            --version-code "${{ steps.version.outputs.code }}" \
+            --version-name "${{ steps.version.outputs.name }}" \
+            --min-supported "${{ steps.version.outputs.code }}" \
+            --url "https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag_name }}/AbhyasCore-${{ inputs.tag_name }}.apk" \
+            --notes "Signed release build (${{ inputs.tag_name }})." \
+            --out release-out/app_release_manifest.json
           rm -f "$RUNNER_TEMP/release.jks"
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
@@ -87,3 +114,20 @@ jobs:
           name: abhyascore-release-${{ inputs.tag_name }}
           path: release-out/
           if-no-files-found: error
+      - name: Publish GitHub Release (optional, explicit opt-in)
+        if: inputs.publish_github_release == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ inputs.tag_name }}
+          RELEASE_MODE: ${{ inputs.release_mode }}
+        run: |
+          if [ "$RELEASE_MODE" = "debug-prerelease" ]; then
+            gh release create "$TAG_NAME" release-out/* \
+              --title "AbhyasCore $TAG_NAME" \
+              --notes "Built via GitHub Actions ($RELEASE_MODE). Verify SHA-256 against SHA256SUMS.txt." \
+              --prerelease
+          else
+            gh release create "$TAG_NAME" release-out/* \
+              --title "AbhyasCore $TAG_NAME" \
+              --notes "Built via GitHub Actions ($RELEASE_MODE). Verify SHA-256 against SHA256SUMS.txt."
+          fi
