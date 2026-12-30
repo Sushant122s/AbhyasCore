@@ -1,5 +1,6 @@
 package `in`.abhyascore.core.content
 
+import `in`.abhyascore.core.common.Api24Compat
 import `in`.abhyascore.core.common.AppError
 import `in`.abhyascore.core.common.AppResult
 import `in`.abhyascore.core.common.PackManifest
@@ -17,17 +18,31 @@ import java.net.HttpURLConnection
 import java.net.URI
 import kotlin.coroutines.coroutineContext
 
+const val OTA_ENVELOPE_SCHEMA_V1 = "abhyascore-ota-envelope-v1"
+
 /**
- * Remote Content OTA catalog (strictly DATA ONLY — zero executable code).
- * Signature covers [canonicalCatalogJsonBytes] before any pack URL or checksum is trusted.
+ * Signed outer envelope separating cryptographic metadata from the exact signed payload bytes.
+ *
+ * The ECDSA P-256 (SHA256withECDSA) signature MUST be computed over the exact UTF-8 bytes
+ * decoded from [payloadBase64]. Those payload bytes NEVER contain [signatureKeyId] or
+ * [signatureBase64], eliminating self-referential signing and cross-language JSON drift.
+ */
+@Serializable
+data class SignedContentCatalogEnvelope(
+    val schema: String,
+    val payloadBase64: String,
+    val signatureKeyId: String,
+    val signatureBase64: String
+)
+
+/**
+ * Decoded inner Content OTA catalog payload (strictly DATA ONLY — zero executable code).
  */
 @Serializable
 data class RemoteContentCatalog(
     val catalogVersion: Int,
     val generatedAt: String,
     val expiresAt: String = "",
-    val signatureKeyId: String = "",
-    val signatureBase64: String = "",
     val packs: List<RemotePackEntry> = emptyList()
 )
 
@@ -69,8 +84,8 @@ class RemoteContentManifestClient(
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     /**
-     * Fetches and validates a signed content catalog over HTTPS only.
-     * Fails closed if URL is blank/non-HTTPS, signature is missing/invalid, or pack compatibility fails.
+     * Fetches and validates a signed content catalog envelope over HTTPS only.
+     * Fails closed if URL is blank/non-HTTPS, signature is missing/invalid, or pack checks fail.
      */
     suspend fun fetchAndVerifyCatalog(
         manifestUrl: String,
@@ -88,8 +103,8 @@ class RemoteContentManifestClient(
             is AppResult.Success -> res.data
             is AppResult.Failure -> return@withContext res
         }
-        verifyCatalogJson(
-            rawJson = raw,
+        verifyCatalogEnvelopeJson(
+            rawEnvelopeJson = raw,
             appVersionCode = appVersionCode,
             supportedSchemaVersion = supportedSchemaVersion,
             installedVersions = installedVersions,
@@ -97,29 +112,63 @@ class RemoteContentManifestClient(
         )
     }
 
-    fun verifyCatalogJson(
-        rawJson: String,
+    /**
+     * Verifies a [SignedContentCatalogEnvelope] BEFORE parsing its payload JSON.
+     * Signature covers the exact decoded bytes of `payloadBase64` (detached from signature fields).
+     */
+    fun verifyCatalogEnvelopeJson(
+        rawEnvelopeJson: String,
         appVersionCode: Int,
         supportedSchemaVersion: Int,
         installedVersions: Map<String, Int>,
         nowEpochMillis: Long
     ): AppResult<RemoteContentCatalog> {
-        val catalog = runCatching { json.decodeFromString<RemoteContentCatalog>(rawJson) }.getOrElse {
-            return AppResult.Failure(AppError.Validation("Malformed content catalog JSON: ${it.message}"))
+        val envelope = runCatching {
+            json.decodeFromString<SignedContentCatalogEnvelope>(rawEnvelopeJson)
+        }.getOrElse {
+            return AppResult.Failure(AppError.Validation("Malformed signed catalog envelope: ${it.message}"))
         }
-        if (catalog.signatureKeyId.isBlank() || catalog.signatureBase64.isBlank()) {
-            return AppResult.Failure(AppError.Security("Catalog rejected: missing cryptographic signature."))
+        if (envelope.schema != OTA_ENVELOPE_SCHEMA_V1) {
+            return AppResult.Failure(AppError.Security("Unsupported OTA envelope schema: '${envelope.schema}'."))
         }
+        if (envelope.payloadBase64.isBlank()) {
+            return AppResult.Failure(AppError.Security("Catalog envelope rejected: missing payloadBase64."))
+        }
+        if (envelope.signatureKeyId.isBlank() || envelope.signatureBase64.isBlank()) {
+            return AppResult.Failure(AppError.Security("Catalog envelope rejected: missing cryptographic signature."))
+        }
+        val payloadBytes = runCatching {
+            Api24Compat.decodeBase64Strict(envelope.payloadBase64)
+        }.getOrElse {
+            return AppResult.Failure(AppError.Validation("Catalog payloadBase64 is malformed: ${it.message}"))
+        }
+
+        // Verify signature strictly over raw payload bytes BEFORE parsing inner payload JSON.
         val sigOk = signatureVerifier.verify(
-            manifestCanonicalBytes = rawJson.toByteArray(Charsets.UTF_8),
-            keyId = catalog.signatureKeyId,
-            signatureBase64 = catalog.signatureBase64
+            manifestCanonicalBytes = payloadBytes,
+            keyId = envelope.signatureKeyId,
+            signatureBase64 = envelope.signatureBase64
         )
         if (!sigOk) {
             return AppResult.Failure(
-                AppError.Security("Catalog signature invalid or key '${catalog.signatureKeyId}' not trusted (fail-closed).")
+                AppError.Security("Catalog signature invalid or key '${envelope.signatureKeyId}' not trusted (fail-closed).")
             )
         }
+
+        val catalog = runCatching {
+            json.decodeFromString<RemoteContentCatalog>(String(payloadBytes, Charsets.UTF_8))
+        }.getOrElse {
+            return AppResult.Failure(AppError.Validation("Malformed signed catalog payload JSON: ${it.message}"))
+        }
+
+        if (catalog.expiresAt.isNotBlank()) {
+            val expiresMs = Api24Compat.parseIsoInstantMillis(catalog.expiresAt)
+                ?: return AppResult.Failure(AppError.Validation("Catalog expiresAt timestamp is invalid: '${catalog.expiresAt}'."))
+            if (expiresMs < nowEpochMillis) {
+                return AppResult.Failure(AppError.Compatibility("Catalog expired at ${catalog.expiresAt}."))
+            }
+        }
+
         for (entry in catalog.packs) {
             if (!SecureUrlPolicy.isTrustedHttpsUrl(entry.downloadUrl)) {
                 return AppResult.Failure(AppError.Security("Pack '${entry.manifest.packId}' download URL is not HTTPS."))
@@ -131,7 +180,8 @@ class RemoteContentManifestClient(
                 installedVersionCode = installedVersions[entry.manifest.packId],
                 installedPackIds = installedVersions.keys,
                 nowEpochMillis = nowEpochMillis,
-                requireSignature = false
+                requireSignature = false,
+                requireSha256 = true
             )
             if (check is ManifestValidationResult.Invalid) {
                 return AppResult.Failure(
@@ -167,8 +217,8 @@ class RemoteAppReleaseClient(
         if (!SecureUrlPolicy.isTrustedHttpsUrl(manifest.apkDownloadUrl)) {
             return AppResult.Failure(AppError.Security("APK download URL must use HTTPS."))
         }
-        if (manifest.apkSha256.length != 64) {
-            return AppResult.Failure(AppError.Validation("APK SHA-256 must be 64 hex characters."))
+        if (!Api24Compat.isValidSha256Hex(manifest.apkSha256)) {
+            return AppResult.Failure(AppError.Validation("APK SHA-256 must be exactly 64 hexadecimal characters."))
         }
         return AppResult.Success(manifest)
     }
@@ -182,9 +232,47 @@ class RemoteAppReleaseClient(
 
 /**
  * Resumable HTTPS file downloader using HTTP Range requests, .part staging,
- * storage space guard, coroutine cancellation support, and final SHA-256 verification.
+ * storage space guard, coroutine cancellation support, and STRICT mandatory SHA-256 verification.
  */
 object ResumableFileDownloader {
+
+    internal fun validateExpectedSha256(expectedSha256: String): AppResult<String> {
+        val normalized = Api24Compat.normalizeSha256Hex(expectedSha256)
+            ?: return AppResult.Failure(
+                AppError.Validation("Expected SHA-256 is missing, blank, or malformed (must be 64 hex chars).")
+            )
+        return AppResult.Success(normalized)
+    }
+
+    internal fun finalizeVerifiedDownload(
+        partFile: File,
+        finalFile: File,
+        expectedSha256: String
+    ): AppResult<File> {
+        val normalizedExpected = when (val check = validateExpectedSha256(expectedSha256)) {
+            is AppResult.Success -> check.data
+            is AppResult.Failure -> {
+                if (partFile.exists()) partFile.delete()
+                return check
+            }
+        }
+        if (!partFile.exists()) {
+            return AppResult.Failure(AppError.Validation("Downloaded staging file does not exist."))
+        }
+        val actualHash = SafePackUnpacker.sha256Hex(partFile)
+        if (!actualHash.equals(normalizedExpected, ignoreCase = true)) {
+            partFile.delete()
+            return AppResult.Failure(
+                AppError.Security("Downloaded file SHA-256 mismatch; corrupted payload deleted.")
+            )
+        }
+        finalFile.parentFile?.mkdirs()
+        if (finalFile.exists()) finalFile.delete()
+        if (!partFile.renameTo(finalFile)) {
+            return AppResult.Failure(AppError.Storage("Could not move verified file into place."))
+        }
+        return AppResult.Success(finalFile)
+    }
 
     suspend fun downloadWithVerify(
         url: String,
@@ -196,6 +284,10 @@ object ResumableFileDownloader {
     ): AppResult<File> = withContext(Dispatchers.IO) {
         if (!SecureUrlPolicy.isTrustedHttpsUrl(url)) {
             return@withContext AppResult.Failure(AppError.Security("Refusing non-HTTPS download URL."))
+        }
+        val normalizedExpected = when (val check = validateExpectedSha256(expectedSha256)) {
+            is AppResult.Success -> check.data
+            is AppResult.Failure -> return@withContext check
         }
         val parent = finalFile.parentFile ?: partFile.parentFile
         if (parent != null) {
@@ -217,7 +309,6 @@ object ResumableFileDownloader {
             }
             val code = conn.responseCode
             if (code == HttpURLConnection.HTTP_OK && existingBytes > 0L) {
-                // Server ignored Range — restart cleanly
                 existingBytes = 0L
                 partFile.delete()
             } else if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_PARTIAL) {
@@ -239,18 +330,7 @@ object ResumableFileDownloader {
                     }
                 }
             }
-            val actualHash = SafePackUnpacker.sha256Hex(partFile)
-            if (expectedSha256.isNotBlank() && !actualHash.equals(expectedSha256, ignoreCase = true)) {
-                partFile.delete()
-                return@withContext AppResult.Failure(
-                    AppError.Security("Downloaded file SHA-256 mismatch; corrupted payload deleted.")
-                )
-            }
-            if (finalFile.exists()) finalFile.delete()
-            if (!partFile.renameTo(finalFile)) {
-                return@withContext AppResult.Failure(AppError.Storage("Could not move verified file into place."))
-            }
-            AppResult.Success(finalFile)
+            finalizeVerifiedDownload(partFile, finalFile, normalizedExpected)
         } catch (ce: kotlinx.coroutines.CancellationException) {
             throw ce
         } catch (exc: Exception) {

@@ -1,7 +1,7 @@
 package `in`.abhyascore.domain.engines
 
+import `in`.abhyascore.core.common.Api24Compat
 import `in`.abhyascore.core.common.PackManifest
-import java.time.Instant
 
 /**
  * Cryptographic manifest verification interface.
@@ -50,7 +50,8 @@ object PackManifestValidator {
         nowEpochMillis: Long,
         requireSignature: Boolean,
         canonicalBytes: ByteArray = ByteArray(0),
-        signatureVerifier: ManifestSignatureVerifier = ManifestSignatureVerifier.FailClosed
+        signatureVerifier: ManifestSignatureVerifier = ManifestSignatureVerifier.FailClosed,
+        requireSha256: Boolean = false
     ): ManifestValidationResult {
         val reasons = mutableListOf<String>()
 
@@ -72,8 +73,11 @@ object PackManifestValidator {
         if (missingDeps.isNotEmpty()) {
             reasons += "Missing pack dependencies: ${missingDeps.joinToString(", ")}"
         }
+        if (requireSha256 && !Api24Compat.isValidSha256Hex(manifest.sha256)) {
+            reasons += "Missing or malformed pack sha256 (must be 64 hex chars)"
+        }
         if (manifest.expiresAt.isNotBlank()) {
-            val expires = runCatching { Instant.parse(manifest.expiresAt).toEpochMilli() }.getOrNull()
+            val expires = Api24Compat.parseIsoInstantMillis(manifest.expiresAt)
             if (expires == null) {
                 reasons += "Invalid expiresAt timestamp"
             } else if (expires < nowEpochMillis) {

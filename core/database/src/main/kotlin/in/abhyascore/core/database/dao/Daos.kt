@@ -228,6 +228,9 @@ interface StudentDao {
     @Query("SELECT * FROM test_sessions WHERE profile_id = :profileId ORDER BY updated_at DESC")
     fun observeTestSessions(profileId: String): Flow<List<TestSessionEntity>>
 
+    @Query("SELECT * FROM test_sessions WHERE profile_id = :profileId ORDER BY started_at ASC")
+    suspend fun getAllTestSessions(profileId: String): List<TestSessionEntity>
+
     @Query("SELECT * FROM test_sessions WHERE session_id = :sessionId LIMIT 1")
     suspend fun getTestSession(sessionId: String): TestSessionEntity?
 
@@ -237,8 +240,21 @@ interface StudentDao {
     @Query("SELECT * FROM test_questions WHERE session_id = :sessionId ORDER BY section_index, order_index")
     suspend fun getTestQuestions(sessionId: String): List<TestQuestionEntity>
 
+    @Query(
+        """
+        SELECT tq.* FROM test_questions tq
+        INNER JOIN test_sessions ts ON tq.session_id = ts.session_id
+        WHERE ts.profile_id = :profileId
+        ORDER BY tq.session_id ASC, tq.section_index ASC, tq.order_index ASC
+        """
+    )
+    suspend fun getAllTestQuestionsForProfile(profileId: String): List<TestQuestionEntity>
+
     @Query("SELECT * FROM test_results WHERE profile_id = :profileId ORDER BY completed_at DESC")
     fun observeTestResults(profileId: String): Flow<List<TestResultEntity>>
+
+    @Query("SELECT * FROM test_results WHERE profile_id = :profileId ORDER BY completed_at ASC")
+    suspend fun getAllTestResults(profileId: String): List<TestResultEntity>
 
     @Query("SELECT * FROM test_results WHERE session_id = :sessionId LIMIT 1")
     suspend fun getTestResult(sessionId: String): TestResultEntity?
@@ -285,6 +301,9 @@ interface StudentDao {
     @Query("DELETE FROM revision_history WHERE profile_id = :profileId")
     suspend fun clearRevisionHistory(profileId: String)
 
+    @Query("DELETE FROM test_questions WHERE session_id IN (SELECT session_id FROM test_sessions WHERE profile_id = :profileId)")
+    suspend fun clearTestQuestionsForProfile(profileId: String)
+
     @Query("DELETE FROM test_results WHERE profile_id = :profileId")
     suspend fun clearTestResults(profileId: String)
 
@@ -293,4 +312,7 @@ interface StudentDao {
 
     @Query("DELETE FROM content_disputes WHERE profile_id = :profileId")
     suspend fun clearDisputes(profileId: String)
+
+    @Query("DELETE FROM local_profiles WHERE profile_id = :profileId")
+    suspend fun clearProfile(profileId: String)
 }

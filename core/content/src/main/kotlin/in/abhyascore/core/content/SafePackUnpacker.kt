@@ -1,5 +1,6 @@
 package `in`.abhyascore.core.content
 
+import `in`.abhyascore.core.common.Api24Compat
 import `in`.abhyascore.core.common.AppError
 import `in`.abhyascore.core.common.AppResult
 import `in`.abhyascore.core.common.ClockProvider
@@ -13,12 +14,12 @@ import java.security.KeyFactory
 import java.security.MessageDigest
 import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
-import java.util.Base64
 import java.util.zip.ZipInputStream
 
 /**
  * ECDSA P-256 (SHA256withECDSA) verifier using a pinned keyring.
- * Fails closed whenever keyring is empty or keyId is unknown.
+ * Uses pure-Kotlin [Api24Compat.decodeBase64Strict] for Android API 24+ compatibility.
+ * Fails closed whenever keyring is empty, keyId is unknown, or encoding/signature is invalid.
  */
 class PinnedEcdsaSignatureVerifier(
     private val trustedPublicKeysBase64: Map<String, String>
@@ -29,12 +30,13 @@ class PinnedEcdsaSignatureVerifier(
         keyId: String,
         signatureBase64: String
     ): Boolean {
+        if (keyId.isBlank() || signatureBase64.isBlank()) return false
         val pubKeyB64 = trustedPublicKeysBase64[keyId] ?: return false
         return runCatching {
-            val keyBytes = Base64.getDecoder().decode(pubKeyB64)
+            val keyBytes = Api24Compat.decodeBase64Strict(pubKeyB64)
             val keySpec = X509EncodedKeySpec(keyBytes)
             val publicKey = KeyFactory.getInstance("EC").generatePublic(keySpec)
-            val sigBytes = Base64.getDecoder().decode(signatureBase64)
+            val sigBytes = Api24Compat.decodeBase64Strict(signatureBase64)
             Signature.getInstance("SHA256withECDSA").run {
                 initVerify(publicKey)
                 update(manifestCanonicalBytes)

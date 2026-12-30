@@ -1,10 +1,9 @@
 package `in`.abhyascore.domain.engines
 
+import `in`.abhyascore.core.common.Api24Compat
 import `in`.abhyascore.core.common.ExamRegistryEntry
 import `in`.abhyascore.core.common.ExamSectionRule
 import `in`.abhyascore.core.common.VerificationStatus
-import java.time.LocalDate
-import java.time.format.DateTimeParseException
 
 data class GradedItemInput(
     val questionId: String,
@@ -56,9 +55,9 @@ object ExamEngine {
             entry.verificationStatus == VerificationStatus.EXPIRED ||
             entry.verificationStatus == VerificationStatus.NEEDS_VERIFICATION
         ) return true
-        val validUntil = parseDate(entry.validUntil) ?: return true
-        val today = parseDate(todayIso) ?: return false
-        return today.isAfter(validUntil)
+        val validUntil = Api24Compat.parseIsoDateToEpochDay(entry.validUntil) ?: return true
+        val today = Api24Compat.parseIsoDateToEpochDay(todayIso) ?: return false
+        return today > validUntil
     }
 
     fun scoreAttempt(
@@ -165,12 +164,6 @@ object ExamEngine {
     ): Boolean {
         if (currentSectionIndex == targetSectionIndex) return true
         return !sectionRule.sectionalTimingLocked
-    }
-
-    private fun parseDate(iso: String): LocalDate? = try {
-        if (iso.isBlank()) null else LocalDate.parse(iso)
-    } catch (_: DateTimeParseException) {
-        null
     }
 
     private fun round2(v: Double): Double = kotlin.math.round(v * 100.0) / 100.0
